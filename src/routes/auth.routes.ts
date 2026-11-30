@@ -20,9 +20,11 @@ export async function authRoutes(app: FastifyInstance) {
     app.post("/login", async (request, reply) => {
         const { email, password } = request.body as LoginBody
 
+  
+
         // 1. Procura o usuário pelo email
         const usuario = await connection("usuario").where({ email }).first()
-
+        
         // Se não achou ninguém com esse email, para aqui
         if (!usuario) {
             return reply.status(401).send({ message: "Email ou senha inválidos" })

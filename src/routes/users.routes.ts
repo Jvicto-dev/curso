@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import bcrypt from "bcryptjs"
 import { connection } from "../config/database.js"
+import { verificarToken } from "../middlewares/verificar-token.js"
 
 // Formato do corpo (body) que chega no POST e no PUT
 type UserBody = {
@@ -24,10 +25,10 @@ type UserParams = {
 // usam só "/" e "/:id" (escrever "/usuario" aqui viraria /usuario/usuario).
 export async function usersRoutes(app: FastifyInstance) {
     // GET /usuario -> lista todos os usuários
-    app.get("/", async () => {
+    app.get("/",{ onRequest: verificarToken }, async () => {
         const users = await connection("usuario").select("*")
         return users
-    })
+    })  
 
     // POST /usuario -> cria um usuário novo
     app.post("/", async (request, reply) => {

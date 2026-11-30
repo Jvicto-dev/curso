@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import { connection } from "../config/database.js"
+import { verificarToken } from "../middlewares/verificar-token.js"
 
 // Formato do corpo (body) que chega no POST e no PUT
 type CategoriaBody = {
@@ -14,7 +15,7 @@ type CategoriaParams = {
 
 export async function categoriaRoutes(app: FastifyInstance) {
     // GET /categoria -> lista todas as categorias
-    app.get("/", async () => {
+    app.get("/",{ onRequest: verificarToken }, async () => {
         const categorias = await connection("categoria").select("*").orderBy("nome")
         return categorias
     })
