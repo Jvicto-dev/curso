@@ -4,14 +4,28 @@
 # CRUD de subcategoria
 # ============================================================
 
-### PREPARAÇÃO - cria uma categoria pra subcategoria ficar dentro dela
-# (a variável de outro arquivo não chega aqui, por isso criamos uma neste)
-# @name criarCategoria
-POST {{baseUrl}}/categoria
+@adminEmail = admin@prefeitura.exemplo
+@adminSenha = COLE-AQUI-A-SENHA-DO-SEED
+
+### PREPARAÇÃO 1 - login do admin (só ele cria categoria)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-    "nome": "Dança"
+    "email": "{{adminEmail}}",
+    "password": "{{adminSenha}}"
+}
+
+### PREPARAÇÃO 2 - cria uma categoria pra subcategoria ficar dentro dela
+# (a variável de outro arquivo não chega aqui, por isso criamos uma neste)
+# @name criarCategoria
+POST {{baseUrl}}/categoria
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "nome": "Circo"
 }
 
 ###

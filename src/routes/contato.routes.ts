@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import { connection } from "../config/database.js"
 import { verificarToken } from "../middlewares/verificar-token.js"
-import { verificarPerfil } from "../middlewares/verificar-perfil.js"
+import { verificarAdmin } from "../middlewares/verificar-admin.js"
 
 // Formulário da página "Contato"
 
@@ -20,8 +20,6 @@ type ContatoQuery = {
 type IdParams = { id: string }
 
 const TIPOS_VALIDOS = ["artista", "empresa", "poder_publico", "outro"]
-
-const somenteGestao = { onRequest: [verificarToken, verificarPerfil("admin", "analista")] }
 
 export async function contatoRoutes(app: FastifyInstance) {
     // POST /contato -> qualquer pessoa envia uma mensagem
@@ -44,7 +42,7 @@ export async function contatoRoutes(app: FastifyInstance) {
     })
 
     // GET /contato -> a prefeitura lê as mensagens (mais novas primeiro)
-    app.get("/", somenteGestao, async (request) => {
+    app.get("/", { onRequest: [verificarToken, verificarAdmin] }, async (request) => {
         const { lida } = request.query as ContatoQuery
 
         const query = connection("contato_mensagem").select("*").orderBy("criado_em", "desc")
@@ -55,7 +53,7 @@ export async function contatoRoutes(app: FastifyInstance) {
     })
 
     // PATCH /contato/:id/lida -> marca como lida
-    app.patch("/:id/lida", somenteGestao, async (request, reply) => {
+    app.patch("/:id/lida", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as IdParams
 
         const updated = await connection("contato_mensagem").where({ mensagem_id: id }).update({ lida: true })
@@ -67,7 +65,7 @@ export async function contatoRoutes(app: FastifyInstance) {
     })
 
     // DELETE /contato/:id -> apaga a mensagem
-    app.delete("/:id", somenteGestao, async (request, reply) => {
+    app.delete("/:id", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as IdParams
 
         const deleted = await connection("contato_mensagem").where({ mensagem_id: id }).delete()

@@ -3,33 +3,60 @@
 # ============================================================
 # CRUD de categoria
 # ============================================================
+# Listar: precisa estar logado. Criar, editar e apagar: só o admin.
+# O admin é criado pelo seed: npm run knex -- seed:run
 
-### CREATE - cria uma categoria
-# @name criarCategoria
-POST {{baseUrl}}/categoria
+@adminEmail = admin@prefeitura.exemplo
+@adminSenha = COLE-AQUI-A-SENHA-DO-SEED
+
+### LOGIN do admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-    "nome": "Música"
+    "email": "{{adminEmail}}",
+    "password": "{{adminSenha}}"
+}
+
+### CREATE - cria uma categoria (só admin)
+# @name criarCategoria
+POST {{baseUrl}}/categoria
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "nome": "Circo"
 }
 
 ###
 # O id vem da resposta do POST acima (rode ele antes)
 @categoria_id = {{criarCategoria.response.body.categoria_id}}
 
-### READ - lista todas as categorias
+### CREATE SEM TOKEN - o verificarToken barra (401)
+POST {{baseUrl}}/categoria
+Content-Type: application/json
+
+{
+    "nome": "Teste"
+}
+
+### READ - lista todas as categorias (precisa de token)
 GET {{baseUrl}}/categoria
+Authorization: Bearer {{loginAdmin.response.body.token}}
 
 ### READ - busca uma categoria pelo id
 GET {{baseUrl}}/categoria/{{categoria_id}}
 
-### UPDATE - troca o nome da categoria
+### UPDATE - troca o nome da categoria (só admin)
 PUT {{baseUrl}}/categoria/{{categoria_id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
 Content-Type: application/json
 
 {
-    "nome": "Música e Som"
+    "nome": "Circo e Malabares"
 }
 
-### DELETE - remove a categoria (e as subcategorias dela)
+### DELETE - remove a categoria e as subcategorias dela (só admin)
 DELETE {{baseUrl}}/categoria/{{categoria_id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}

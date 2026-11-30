@@ -3,7 +3,7 @@
 # ============================================================
 # Eventos e oportunidades
 # ============================================================
-# Criar, editar e apagar: só admin/analista. "Tenho interesse": artista APROVADO.
+# Criar, editar e apagar: só admin. "Tenho interesse": artista APROVADO.
 
 @adminEmail = admin@prefeitura.exemplo
 @adminSenha = COLE-AQUI-A-SENHA-DO-SEED

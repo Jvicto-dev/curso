@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import { connection } from "../config/database.js"
 import { verificarToken } from "../middlewares/verificar-token.js"
-import { verificarPerfil } from "../middlewares/verificar-perfil.js"
+import { verificarAdmin } from "../middlewares/verificar-admin.js"
 import { buscarPerfil, listarArtistas, type FiltrosArtista } from "../shared/artistas.js"
 
 // Painel da prefeitura (/admin)
@@ -44,10 +44,10 @@ async function contar(tabela: string, filtro: Record<string, string> = {}) {
 }
 
 export async function adminRoutes(app: FastifyInstance) {
-    // Todas as rotas deste arquivo exigem token + perfil admin/analista.
+    // Todas as rotas deste arquivo exigem token + perfil admin.
     // addHook vale pro plugin inteiro: não precisa repetir em cada rota.
     app.addHook("onRequest", verificarToken)
-    app.addHook("onRequest", verificarPerfil("admin", "analista"))
+    app.addHook("onRequest", verificarAdmin)
 
     // GET /admin/dashboard -> números e gráficos da tela inicial do painel
     app.get("/dashboard", async () => {

@@ -40,10 +40,15 @@ header{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--
 .icon-btn:hover{background:var(--panel2);color:var(--ink)}
 .env-pick{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
 .env-pick select{padding:6px 8px;min-width:140px}
-.layout{display:grid;grid-template-columns:270px 1fr;min-height:0}
+.layout{display:grid;grid-template-columns:var(--side-w,270px) 1fr;min-height:0}
 
 /* barra lateral */
-aside{background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside{background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
+/* alça pra esticar a barra lateral: arraste a borda; duplo clique volta ao tamanho normal */
+#sideResizer{position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;z-index:5}
+#sideResizer::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .15s}
+#sideResizer:hover::after,#sideResizer.dragging::after{background:var(--accent)}
+body.resizing{cursor:col-resize;user-select:none}
 .side-actions{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
 .side-actions .btn{flex:1;font-size:13px}
 .side-filter{padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -153,6 +158,7 @@ pre.out{font-family:var(--mono);font-size:13px;line-height:1.55;white-space:pre-
   #app{height:auto;min-height:100vh}
   .layout{grid-template-columns:1fr}
   aside{max-height:40vh}
+  #sideResizer{display:none}
   .panes{grid-template-columns:1fr}
   .pane+.pane{border-left:none;border-top:1px solid var(--line)}
   .pane{min-height:340px}
@@ -179,6 +185,7 @@ pre.out{font-family:var(--mono);font-size:13px;line-height:1.55;white-space:pre-
       </div>
       <div class="side-filter"><input id="filter" placeholder="Filtrar..." autocomplete="off"></div>
       <div id="tree"></div>
+      <div id="sideResizer" title="Arraste pra aumentar ou diminuir · duplo clique volta ao normal"></div>
     </aside>
     <main id="main"></main>
   </div>
@@ -194,6 +201,7 @@ pre.out{font-family:var(--mono);font-size:13px;line-height:1.55;white-space:pre-
 
 const STORE_KEY = "testador-api:v1"
 const RESP_KEY = "testador-api:respostas:v1"
+const SIDE_KEY = "testador-api:largura-lateral"
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
 
 /* ---------- utilidades ---------- */
@@ -1321,6 +1329,44 @@ app.register(cors, {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); toast("Tudo é salvo automaticamente") }
     if (e.key === "Escape" && $("#overlay")) { $("#modalRoot").innerHTML = ""; render() }
   })
+
+  /* ---------- barra lateral com largura ajustável ---------- */
+  function setupSideResizer() {
+    const layout = document.querySelector(".layout")
+    const alca = document.getElementById("sideResizer")
+    const limitar = (px) => Math.round(Math.min(Math.max(px, 200), window.innerWidth * 0.7))
+    const aplicar = (px) => layout.style.setProperty("--side-w", limitar(px) + "px")
+
+    const salva = Number(localStorage.getItem(SIDE_KEY))
+    if (salva) aplicar(salva)
+
+    alca.addEventListener("pointerdown", (e) => {
+      e.preventDefault()
+      alca.setPointerCapture(e.pointerId)
+      alca.classList.add("dragging")
+      document.body.classList.add("resizing")
+      const inicioX = e.clientX
+      const inicioW = document.querySelector("aside").getBoundingClientRect().width
+      const mover = (ev) => aplicar(inicioW + ev.clientX - inicioX)
+      const soltar = () => {
+        alca.removeEventListener("pointermove", mover)
+        alca.removeEventListener("pointerup", soltar)
+        alca.removeEventListener("pointercancel", soltar)
+        alca.classList.remove("dragging")
+        document.body.classList.remove("resizing")
+        try { localStorage.setItem(SIDE_KEY, String(Math.round(document.querySelector("aside").getBoundingClientRect().width))) } catch {}
+      }
+      alca.addEventListener("pointermove", mover)
+      alca.addEventListener("pointerup", soltar)
+      alca.addEventListener("pointercancel", soltar)
+    })
+
+    alca.addEventListener("dblclick", () => {
+      layout.style.removeProperty("--side-w")
+      try { localStorage.removeItem(SIDE_KEY) } catch {}
+    })
+  }
+  setupSideResizer()
 
   render()
 }

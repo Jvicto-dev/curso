@@ -2,7 +2,6 @@ import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import { connection } from "../config/database.js"
 import { verificarToken } from "../middlewares/verificar-token.js"
-import { PERFIS_GESTAO } from "../middlewares/verificar-perfil.js"
 import {
     buscarPerfil, listarArtistas, salvarVinculos, validarVinculos,
     type FiltrosArtista, type VinculosBody,
@@ -163,8 +162,8 @@ export async function artistaRoutes(app: FastifyInstance) {
         }
 
         const ehDono = artista.usuario_id === request.user.sub
-        const ehGestao = PERFIS_GESTAO.includes(request.user.perfil)
-        if (!ehDono && !ehGestao) {
+        const ehAdmin = request.user.perfil === "admin"
+        if (!ehDono && !ehAdmin) {
             return reply.status(403).send({ message: "Você só pode editar o seu próprio cadastro" })
         }
 
@@ -202,8 +201,8 @@ export async function artistaRoutes(app: FastifyInstance) {
         }
 
         const ehDono = artista.usuario_id === request.user.sub
-        const ehGestao = PERFIS_GESTAO.includes(request.user.perfil)
-        if (!ehDono && !ehGestao) {
+        const ehAdmin = request.user.perfil === "admin"
+        if (!ehDono && !ehAdmin) {
             return reply.status(403).send({ message: "Você só pode excluir o seu próprio cadastro" })
         }
 

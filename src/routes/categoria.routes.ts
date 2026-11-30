@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import { connection } from "../config/database.js"
 import { verificarToken } from "../middlewares/verificar-token.js"
+import { verificarAdmin } from "../middlewares/verificar-admin.js"
 
 // Formato do corpo (body) que chega no POST e no PUT
 type CategoriaBody = {
@@ -21,7 +22,8 @@ export async function categoriaRoutes(app: FastifyInstance) {
     })
 
     // POST /categoria -> cria uma categoria nova
-    app.post("/", async (request, reply) => {
+    // Só o admin cadastra, edita e apaga categoria (os dois porteiros rodam antes)
+    app.post("/", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { nome } = request.body as CategoriaBody
 
         // O nome é único no banco: conferimos antes pra dar uma mensagem clara
@@ -53,7 +55,7 @@ export async function categoriaRoutes(app: FastifyInstance) {
     })
 
     // PUT /categoria/:id -> troca o nome de uma categoria
-    app.put("/:id", async (request, reply) => {
+    app.put("/:id", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as CategoriaParams
         const { nome } = request.body as CategoriaBody
 
@@ -79,7 +81,7 @@ export async function categoriaRoutes(app: FastifyInstance) {
 
     // DELETE /categoria/:id -> remove uma categoria
     // Atenção: as subcategorias dela também são apagadas (onDelete CASCADE na migration)
-    app.delete("/:id", async (request, reply) => {
+    app.delete("/:id", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as CategoriaParams
 
         const deleted = await connection("categoria").where({ categoria_id: id }).delete()

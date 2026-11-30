@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:3333
 
 # ============================================================
-# Painel da prefeitura (/admin) - só perfil admin ou analista
+# Painel da prefeitura (/admin) - só perfil admin
 # ============================================================
 # O usuário admin é criado pelo seed: npm run knex -- seed:run
 # Use o e-mail e a senha que o seed mostrou no terminal (ou os do .env: ADMIN_EMAIL e ADMIN_SENHA).

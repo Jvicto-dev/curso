@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import { connection } from "../config/database.js"
 import { verificarToken } from "../middlewares/verificar-token.js"
-import { verificarPerfil } from "../middlewares/verificar-perfil.js"
+import { verificarAdmin } from "../middlewares/verificar-admin.js"
 import { slugUnico } from "../shared/utils/slug.js"
 
 // Eventos e oportunidades (chamamentos, contratações, feiras...)
@@ -32,8 +32,6 @@ type IdParams = { id: string }
 type SlugParams = { slug: string }
 
 const STATUS_VALIDOS = ["rascunho", "publicado", "encerrado"]
-
-const somenteGestao = { onRequest: [verificarToken, verificarPerfil("admin", "analista")] }
 
 // No banco os requisitos ficam num texto só (um por linha); na API viram uma lista
 function montarEvento(evento: Record<string, any>) {
@@ -151,7 +149,7 @@ export async function eventoRoutes(app: FastifyInstance) {
     /* ---------------- daqui pra baixo: só a prefeitura ---------------- */
 
     // POST /evento -> cria um evento (nasce como rascunho se não mandar o status)
-    app.post("/", somenteGestao, async (request, reply) => {
+    app.post("/", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const body = request.body as EventoBody
 
         if (!body.titulo || !body.tipo) {
@@ -176,7 +174,7 @@ export async function eventoRoutes(app: FastifyInstance) {
     })
 
     // PUT /evento/:id -> edita (só o que vier no body). Pra publicar: { "status": "publicado" }
-    app.put("/:id", somenteGestao, async (request, reply) => {
+    app.put("/:id", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as IdParams
         const body = request.body as EventoBody
 
@@ -200,7 +198,7 @@ export async function eventoRoutes(app: FastifyInstance) {
     })
 
     // DELETE /evento/:id -> remove (os interesses vão junto)
-    app.delete("/:id", somenteGestao, async (request, reply) => {
+    app.delete("/:id", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as IdParams
 
         const deleted = await connection("evento").where({ evento_id: id }).delete()
@@ -212,7 +210,7 @@ export async function eventoRoutes(app: FastifyInstance) {
     })
 
     // GET /evento/:id/interesses -> quem demonstrou interesse (com contato)
-    app.get("/:id/interesses", somenteGestao, async (request) => {
+    app.get("/:id/interesses", { onRequest: [verificarToken, verificarAdmin] }, async (request) => {
         const { id } = request.params as IdParams
 
         return connection("interesse_evento")

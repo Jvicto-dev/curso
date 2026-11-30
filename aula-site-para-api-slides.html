@@ -242,22 +242,305 @@ h2{font-size:clamp(24px,4.4vw,56px); line-height:1.1; font-weight:400; text-shad
       .quem .panel{font-size:clamp(14px,1.9vw,23px);line-height:1.45}
       .quem .panel small{font-size:.85em}
       .quem .panel b{display:block;font-size:1.15em;margin-bottom:4px}
+      .quem3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+      .quem3 .panel{font-size:clamp(14px,1.9vw,23px);line-height:1.4;padding:12px 16px}
+      .quem3 .panel b{display:block;font-size:1.15em;margin-bottom:2px}
+      .acesso{display:flex;flex-direction:column;gap:10px;width:100%}
+      .ac-linha{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2.4fr) minmax(0,1.8fr) minmax(0,3.6fr);gap:14px;align-items:center;font-size:clamp(14px,1.9vw,23px)}
+      .ac-linha .ep{font-size:.85em;padding:4px 10px;justify-self:start}
+      .ac-head{color:var(--muted);font-size:clamp(11px,1.2vw,15px);letter-spacing:2px}
+      .fluxo{display:flex;align-items:stretch;gap:8px;width:100%}
+      .fluxo .caixa{flex:1;min-width:0;background:#0f1116;clip-path:var(--pixel);padding:10px 12px;font-size:clamp(12px,1.55vw,20px);display:flex;flex-direction:column;gap:4px;line-height:1.3}
+      .fluxo .caixa .t{color:var(--accent)}
+      .fluxo .seta{align-self:center;color:var(--accent);font-size:clamp(12px,1.6vw,20px)}
+      .fluxo .nao{color:var(--c-op);margin-top:auto}
+      .fluxo .sim{color:var(--green);margin-top:auto}
     </style>
     <div class="eyebrow"><span class="sq"></span>VEM SER DEV · BACKEND I</div>
     <h1>Do site<br>para a <span class="hl">API</span></h1>
     <div class="sub" data-step="1" style="max-width:44ch">Cada parte do Arte Piracicaba pede dados pra uma rota. Hoje: <b>qual rota</b> faz cada tela funcionar, e <b>quem pode</b> usar cada uma.</div>
     <div class="rows" data-step="2" style="margin-top:6px">
-      <div class="row"><span class="mk">▸</span><div>As telas públicas: destaque, busca, perfil, mapa</div></div>
-      <div class="row"><span class="mk">▸</span><div>Cadastro, eventos e o painel da prefeitura</div></div>
-      <div class="row"><span class="mk">▸</span><div>Os <b>porteiros</b> da API: os middlewares</div></div>
+      <div class="row"><span class="mk">▸</span><div>O banco: o DER e as <b>tabelas novas</b></div></div>
+      <div class="row"><span class="mk">▸</span><div>Parte 1: os <b>porteiros</b> da API (middlewares): quem pode usar cada rota</div></div>
+      <div class="row"><span class="mk">▸</span><div>Parte 2: as telas do site, o endpoint de cada uma e a <b>listarArtistas</b> por dentro</div></div>
     </div>
     <div class="pnote" hidden><h4>OBJETIVO</h4><p>Ligar o front (que eles enxergam) com o back (que eles escreveram). A pergunta da aula é sempre: "essa parte da tela vem de qual endpoint?".</p>
 <h4>CONDUZA ASSIM</h4><ul><li>Deixe o site aberto numa aba: prefeideadev.lovable.app. A cada slide, mostre a tela de verdade e depois o endpoint.</li><li>O site é um protótipo com dados fictícios: ele ainda não chama a nossa API. A aula é justamente desenhar essa ligação.</li></ul>
 <h4>TEMPO</h4><p class="time">~3 min</p></div>
   </section>
 
+  <section class="slide" style="gap:10px;padding-top:4vh;padding-bottom:10vh">
+    <style>
+      .der-topo{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;width:100%}
+      .der-leg{display:flex;gap:16px;font-size:clamp(11px,1.1vw,15px);color:var(--muted)}
+      .der-leg i{display:inline-block;width:.9em;height:.9em;vertical-align:-1px;margin-right:6px;border:2px solid var(--line,#3a4150);background:#161a22}
+      .der-leg i.n{border-color:var(--accent);background:rgba(240,164,55,.18)}
+      .der{position:relative;width:100%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,auto);gap:14px 34px}
+      .der svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+      .der line{stroke:#56607a;stroke-width:2}
+      .der .der-novas line{stroke:var(--accent);stroke-dasharray:6 5}
+      .tb{position:relative;z-index:1;background:#161a22;border:2px solid #3a4150;font-size:clamp(9px,.74vw,13px);line-height:1.35;align-self:center}
+      .tb .h{background:#232938;padding:3px 8px;color:var(--ink);font-size:1.08em;display:flex;justify-content:space-between;gap:6px}
+      .tb ul{list-style:none;margin:0;padding:4px 8px 5px}
+      .tb li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c4cad6}
+      .tb li b{font-weight:400;font-size:.78em;padding:0 3px;margin-right:4px}
+      .tb li b.pk{background:var(--accent);color:#241a05}
+      .tb li b.fk{background:var(--blue);color:#0b1a2e}
+      .tb li.mais{color:var(--muted)}
+      .tb.nova{border-color:var(--accent)}
+      .tb.nova .h{background:rgba(240,164,55,.22)}
+      .tb .tag{background:var(--accent);color:#241a05;font-size:.75em;padding:0 5px;align-self:center}
+      .tb li.novo{color:var(--accent)}
+      .tb li.novo::after{content:" ← novo";font-size:.8em}
+    </style>
+    <div class="der-topo">
+      <div class="eyebrow" style="margin:0"><span class="sq"></span>O BANCO</div>
+      <h2 style="font-size:clamp(18px,2.8vw,34px);margin:0">O DER que a gente tinha + o que entrou</h2>
+      <div class="der-leg"><span><i></i>já estava no DER</span><span data-step="2"><i class="n"></i>NOVA: criada pra cobrir o site</span></div>
+    </div>
+    <div class="der" data-step="1">
+      <svg class="der-velhas"></svg>
+      <svg class="der-novas" data-step="2"></svg>
+
+      <div class="tb" data-t="usuario" style="grid-area:1/1"><div class="h">usuario</div><ul><li><b class="pk">PK</b>usuario_id</li><li>name</li><li>email</li><li>senha_hash</li><li>perfil</li></ul></div>
+      <div class="tb" data-t="historico_analise" style="grid-area:1/2"><div class="h">historico_analise</div><ul><li><b class="pk">PK</b>historico_id</li><li><b class="fk">FK</b>artista_id</li><li><b class="fk">FK</b>usuario_id</li><li>acao</li><li>motivo</li></ul></div>
+      <div class="tb" data-t="rede_social" style="grid-area:1/3"><div class="h">rede_social</div><ul><li><b class="pk">PK</b>rede_social_id</li><li><b class="fk">FK</b>artista_id</li><li>plataforma</li><li>url</li></ul></div>
+      <div class="tb nova" data-t="artista_imagem" data-step="2" style="grid-area:1/4"><div class="h">artista_imagem<span class="tag">NOVA</span></div><ul><li><b class="pk">PK</b>imagem_id</li><li><b class="fk">FK</b>artista_id</li><li>url</li><li>legenda</li><li>ordem</li></ul></div>
+      <div class="tb nova" data-t="contato_mensagem" data-step="2" style="grid-area:1/5"><div class="h">contato_mensagem<span class="tag">NOVA</span></div><ul><li><b class="pk">PK</b>mensagem_id</li><li>nome</li><li>email</li><li>tipo</li><li>mensagem</li><li>lida</li></ul></div>
+
+      <div class="tb" data-t="bairro" style="grid-area:2/1"><div class="h">bairro</div><ul><li><b class="pk">PK</b>bairro_id</li><li>nome</li><li>latitude</li><li>longitude</li></ul></div>
+      <div class="tb" data-t="artista" style="grid-area:2/3/4/4"><div class="h">artista</div><ul><li><b class="pk">PK</b>artista_id</li><li><b class="fk">FK</b>usuario_id</li><li><b class="fk">FK</b>bairro_id</li><li><b class="fk">FK</b>aprovado_por</li><li>slug</li><li>nome_artistico</li><li>resumo</li><li>status</li><li class="mais">... e mais 14 campos</li><li class="novo" data-step="2">disponibilidade</li><li class="novo" data-step="2">portfolio_url</li><li class="novo" data-step="2">video_url</li></ul></div>
+      <div class="tb" data-t="artista_subcategoria" style="grid-area:2/4"><div class="h">artista_subcategoria</div><ul><li><b class="fk">FK</b>artista_id</li><li><b class="fk">FK</b>subcategoria_id</li></ul></div>
+      <div class="tb" data-t="subcategoria" style="grid-area:2/5"><div class="h">subcategoria</div><ul><li><b class="pk">PK</b>subcategoria_id</li><li><b class="fk">FK</b>categoria_id</li><li>nome</li></ul></div>
+
+      <div class="tb" data-t="espaco_cultural" style="grid-area:3/1"><div class="h">espaco_cultural</div><ul><li><b class="pk">PK</b>espaco_id</li><li><b class="fk">FK</b>bairro_id</li><li>nome</li><li>tipo_espaco</li><li>capacidade</li></ul></div>
+      <div class="tb" data-t="artista_categoria" style="grid-area:3/4"><div class="h">artista_categoria</div><ul><li><b class="fk">FK</b>artista_id</li><li><b class="fk">FK</b>categoria_id</li></ul></div>
+      <div class="tb" data-t="categoria" style="grid-area:3/5"><div class="h">categoria</div><ul><li><b class="pk">PK</b>categoria_id</li><li>nome</li></ul></div>
+
+      <div class="tb nova" data-t="servico" data-step="2" style="grid-area:4/1"><div class="h">servico<span class="tag">NOVA</span></div><ul><li><b class="pk">PK</b>servico_id</li><li>nome</li></ul></div>
+      <div class="tb nova" data-t="artista_servico" data-step="2" style="grid-area:4/2"><div class="h">artista_servico<span class="tag">NOVA</span></div><ul><li><b class="fk">FK</b>artista_id</li><li><b class="fk">FK</b>servico_id</li></ul></div>
+      <div class="tb nova" data-t="interesse_evento" data-step="2" style="grid-area:4/3"><div class="h">interesse_evento<span class="tag">NOVA</span></div><ul><li><b class="fk">FK</b>evento_id</li><li><b class="fk">FK</b>artista_id</li><li>mensagem</li></ul></div>
+      <div class="tb nova" data-t="evento" data-step="2" style="grid-area:4/5"><div class="h">evento<span class="tag">NOVA</span></div><ul><li><b class="pk">PK</b>evento_id</li><li><b class="fk">FK</b>categoria_id</li><li><b class="fk">FK</b>criado_por</li><li>slug</li><li>titulo</li><li>status</li></ul></div>
+    </div>
+    <script>
+      (function () {
+        // Desenha as linhas do DER ligando o centro de uma tabela ao centro da outra.
+        // Usa offsetLeft/offsetTop (posição sem a animação de entrada dos slides).
+        const der = document.currentScript.closest("section").querySelector(".der")
+        const VELHAS = [["artista", "usuario"], ["artista", "bairro"], ["espaco_cultural", "bairro"],
+          ["historico_analise", "artista"], ["historico_analise", "usuario"], ["rede_social", "artista"],
+          ["artista_subcategoria", "artista"], ["artista_subcategoria", "subcategoria"], ["subcategoria", "categoria"],
+          ["artista_categoria", "artista"], ["artista_categoria", "categoria"]]
+        const NOVAS = [["artista_imagem", "artista"], ["artista_servico", "artista"], ["artista_servico", "servico"],
+          ["interesse_evento", "artista"], ["interesse_evento", "evento"], ["evento", "categoria"]]
+        function centro(nome) {
+          const el = der.querySelector('[data-t="' + nome + '"]')
+          return [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + el.offsetHeight / 2]
+        }
+        function desenhar() {
+          if (!der.offsetWidth) return
+          for (const [classe, lista] of [[".der-velhas", VELHAS], [".der-novas", NOVAS]]) {
+            const svg = der.querySelector(classe)
+            svg.setAttribute("viewBox", "0 0 " + der.offsetWidth + " " + der.offsetHeight)
+            svg.innerHTML = lista.map(([a, b]) => {
+              const [x1, y1] = centro(a), [x2, y2] = centro(b)
+              return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'
+            }).join("")
+          }
+        }
+        new ResizeObserver(desenhar).observe(der)
+      })()
+    </script>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar o banco inteiro antes de tudo: o que veio do DER da prefeitura e o que precisou ser criado pra cobrir as telas do site.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Primeiro clique: o DER original. Comece pelo artista (no meio): quase tudo se liga nele.</li><li>Segundo clique: as tabelas NOVAS aparecem com borda amarela e linha tracejada, e os 3 campos novos do artista.</li><li>PK = chave primária (o id da linha). FK = chave estrangeira (aponta pra outra tabela).</li><li>As tabelas com duas FK e quase nada mais (artista_categoria, artista_servico...) são tabelas de ligação: é assim que um artista tem VÁRIAS categorias.</li><li>evento.criado_por também aponta pro usuario (quem da prefeitura cadastrou); a linha foi omitida pra não embolar o desenho.</li></ul>
+<h4>TEMPO</h4><p class="time">~6 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>O BANCO · O QUE ENTROU</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Cada tabela nova veio de uma tela</h2>
+    <div class="rows" style="gap:9px">
+      <div class="row" data-step="1" style="font-size:clamp(13px,1.75vw,21px)"><span class="vtag" style="background:var(--accent);color:#241a05">servico + artista_servico</span><div>filtro <b>"Tipo de serviço"</b> e o bloco <b>Serviços</b> do perfil</div></div>
+      <div class="row" data-step="2" style="font-size:clamp(13px,1.75vw,21px)"><span class="vtag" style="background:var(--accent);color:#241a05">artista_imagem</span><div>a <b>galeria do portfólio</b> (até 10 imagens)</div></div>
+      <div class="row" data-step="3" style="font-size:clamp(13px,1.75vw,21px)"><span class="vtag" style="background:var(--accent);color:#241a05">evento</span><div>a página <b>Eventos e oportunidades</b></div></div>
+      <div class="row" data-step="4" style="font-size:clamp(13px,1.75vw,21px)"><span class="vtag" style="background:var(--accent);color:#241a05">interesse_evento</span><div>o botão <b>"Tenho interesse"</b></div></div>
+      <div class="row" data-step="5" style="font-size:clamp(13px,1.75vw,21px)"><span class="vtag" style="background:var(--accent);color:#241a05">contato_mensagem</span><div>o formulário de <b>Contato</b></div></div>
+      <div class="row" data-step="6" style="font-size:clamp(13px,1.75vw,21px)"><span class="vtag" style="background:var(--c-kw)">artista + 3 campos</span><div><b>disponibilidade</b>, <b>portfolio_url</b> e <b>video_url</b>, que aparecem no perfil</div></div>
+    </div>
+    <div class="panel accent" data-step="7" style="font-size:clamp(14px,1.9vw,23px)"><span class="cap">COMO DESCOBRIMOS?</span><span style="color:var(--ink)">Olhando cada tela e perguntando: <b>"de onde vem esse dado?"</b>. Se não tinha tabela pra ele, precisava de uma.</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Justificar cada tabela nova com uma tela do site. Banco não nasce do nada: nasce do que o sistema precisa mostrar e guardar.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Abra a tela correspondente no site a cada linha.</li><li>Cada tabela nova é uma migration nova (src/shared/database/migrations, as de 2026-11-30). O DER original não foi alterado: só acrescentamos.</li><li>Os 3 campos do artista entraram com alterTable numa migration própria (add_campos_artista), sem recriar a tabela.</li></ul>
+<h4>TEMPO</h4><p class="time">~4 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>PARTE 1 · QUEM PODE O QUÊ</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Cada rota tem uma regra de acesso</h2>
+    <div class="quem3" data-step="1">
+      <div class="panel"><b style="color:var(--green)">visitante</b>não fez login</div>
+      <div class="panel"><b style="color:var(--blue)">artista</b>fez login · perfil <code>"artista"</code></div>
+      <div class="panel"><b style="color:var(--c-op)">admin</b>fez login · perfil <code>"admin"</code></div>
+    </div>
+    <div class="acesso">
+      <div class="ac-linha ac-head" data-step="2"><span>ROTA</span><span>O QUE FAZ</span><span>QUEM PODE</span><span>PORTEIROS</span></div>
+      <div class="ac-linha" data-step="2"><span class="ep"><span class="m m-get">GET</span>/artista</span><span>ver os artistas</span><span style="color:var(--green)">todo mundo</span><span style="color:var(--muted)">nenhum</span></div>
+      <div class="ac-linha" data-step="3"><span class="ep"><span class="m m-post">POST</span>/artista</span><span>se cadastrar</span><span style="color:var(--blue)">quem fez login</span><span><code>verificarToken</code></span></div>
+      <div class="ac-linha" data-step="4"><span class="ep"><span class="m m-post">POST</span>/categoria</span><span>cadastrar categoria</span><span style="color:var(--c-op)">só o admin</span><span><code>verificarToken</code> + <code>verificarAdmin</code></span></div>
+      <div class="ac-linha" data-step="5"><span class="ep"><span class="m m-patch">PATCH</span>/admin/...</span><span>aprovar artista</span><span style="color:var(--c-op)">só o admin</span><span><code>verificarToken</code> + <code>verificarAdmin</code></span></div>
+    </div>
+    <div class="lead" data-step="6" style="font-size:clamp(15px,2.1vw,25px);max-width:none">Quem confere isso são os <b>middlewares</b>: os <b>porteiros</b> que rodam <b>antes</b> da rota.</div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Antes de qualquer código: cada rota tem uma regra de "quem pode". O middleware é só o jeito de escrever essa regra.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Pergunte linha por linha antes de revelar: "ver artistas, quem pode?", "cadastrar categoria, quem pode?".</li><li>O perfil fica na coluna perfil da tabela usuario. Todo usuário criado pelo POST /usuario nasce "artista" (padrão da migration). O admin vem do seed.</li><li>Repare que só existem dois porteiros no projeto inteiro: verificarToken e verificarAdmin. Eles se repetem nas rotas.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>POR QUE PRECISA DE PORTEIRO?</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Esconder o botão não protege</h2>
+    <div class="sub" data-step="1" style="max-width:56ch">O visitante não vê o botão "Aprovar" no site. Mas a <b>rota</b> continua lá.</div>
+    <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.5vw,19px);padding:10px 16px">
+      <span class="bar">▤ qualquer pessoa, no Insomnia, sem passar pelo site</span>
+      <span class="val">PATCH http://localhost:3333/admin/artistas/123/status</span>
+      <span>{ <span style="color:var(--c-strq)">"status"</span>: <span style="color:var(--c-strq)">"aprovado"</span> }</span>
+    </div>
+    <div class="lead" data-step="3" style="font-size:clamp(15px,2.2vw,26px)">Sem proteção na <b>API</b>, o artista se aprova sozinho.</div>
+    <div class="panel accent" data-step="4"><span class="cap">REGRA DE OURO</span><span style="color:var(--ink)">O front <b>esconde</b> o que a pessoa não deve ver. A API <b>barra</b> o que a pessoa não pode fazer. As duas coisas, sempre.</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>O "porquê" dos middlewares: segurança tem que estar no back, porque qualquer um consegue chamar a API direto.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Demonstração: comente as duas linhas de addHook do admin.routes.ts, e aprove um artista pelo Insomnia sem token nenhum. Depois descomente e mostre o 401.</li><li>Lembre: o testador-de-api.html e o Insomnia são exatamente isso, "chamar a API sem passar pelo site".</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>EXEMPLO · CADASTRAR CATEGORIA</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Quem pode cadastrar categoria? Só o admin.</h2>
+    <div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.55vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/routes/categoria.routes.ts</span>
+      <span>app.<span style="color:var(--c-func)">post</span>(<span style="color:var(--c-strq)">"/"</span>, { onRequest: <span style="color:var(--accent)">[verificarToken, verificarAdmin]</span> }, <span style="color:var(--c-kw)">async</span> (request, reply) =&gt; {</span>
+      <span>&nbsp;&nbsp;<span style="color:var(--green)">// ...aqui cria a categoria</span></span>
+      <span>})</span>
+    </div>
+    <div class="sub" data-step="2" style="max-width:60ch"><code>onRequest</code> = "antes de rodar a rota, chame esses porteiros, <b>nessa ordem</b>".</div>
+    <div class="fluxo" data-step="3">
+      <div class="caixa"><span class="t">requisição</span><span style="color:var(--muted)">POST /categoria</span></div>
+      <span class="seta">▶</span>
+      <div class="caixa"><span class="t">1 · verificarToken</span>"você fez login?"<span class="nao">não → 401</span></div>
+      <span class="seta">▶</span>
+      <div class="caixa"><span class="t">2 · verificarAdmin</span>"você é admin?"<span class="nao">não → 403</span></div>
+      <span class="seta">▶</span>
+      <div class="caixa"><span class="t">a rota</span>cria a categoria<span class="sim">201</span></div>
+    </div>
+    <div class="lead" data-step="4" style="font-size:clamp(15px,2.1vw,25px);max-width:none">Se um porteiro barrar, a rota <b>nem roda</b>.</div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>O caminho completo de uma requisição numa rota protegida, com um exemplo só.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Leia o fluxo da esquerda pra direita, como a requisição anda.</li><li>"Barrar" = o porteiro responde (return reply.status(...)). "Deixar passar" = o porteiro termina sem responder nada.</li><li>A ordem importa: o verificarAdmin lê o request.user, que só existe depois que o verificarToken rodou.</li><li>Os próximos dois slides abrem cada porteiro.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>PORTEIRO 1 · FEZ LOGIN?</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">verificarToken: "você fez login?"</h2>
+    <div class="output" data-step="1" style="gap:1px;font-size:clamp(10px,1.5vw,19px);padding:10px 16px">
+      <span class="bar">▤ src/middlewares/verificar-token.ts</span>
+      <span><span style="color:var(--c-kw)">export async function</span> <span style="color:var(--c-func)">verificarToken</span>(request, reply) {</span>
+      <span>&nbsp;&nbsp;<span style="color:var(--c-kw)">try</span> {</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">await</span> request.<span style="color:var(--c-func)">jwtVerify</span>()&nbsp;&nbsp;<span style="color:var(--green)">// lê e confere o token</span></span>
+      <span>&nbsp;&nbsp;} <span style="color:var(--c-kw)">catch</span> (erro) {</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> reply.status(<span style="color:var(--blue)">401</span>).send({ message: <span style="color:var(--c-strq)">"Token inválido ou ausente"</span> })</span>
+      <span>&nbsp;&nbsp;}</span>
+      <span>}</span>
+    </div>
+    <div class="grid2" data-step="2">
+      <div class="panel"><span class="cap">SEM TOKEN</span>Responde <span style="color:var(--c-op)">401</span> e a rota <b>nem roda</b>.</div>
+      <div class="panel"><span class="cap">COM TOKEN</span>Não responde nada: <b>deixa passar</b>, e o <code>request.user</code> fica preenchido.</div>
+    </div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Relembrar o middleware da aula de JWT: ele confere o token e preenche o request.user.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>O detalhe importante: "deixar passar" = a função termina sem responder. Se ela responde (return reply...), a requisição para ali.</li><li>Depois dele, request.user.sub (quem é) e request.user.perfil (que o porteiro 2 usa) existem em qualquer rota.</li></ul>
+<h4>TEMPO</h4><p class="time">~4 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>PORTEIRO 2 · É ADMIN?</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">verificarAdmin: "você é admin?"</h2>
+    <div class="output" data-step="1" style="gap:1px;font-size:clamp(10px,1.5vw,19px);padding:10px 16px">
+      <span class="bar">▤ src/middlewares/verificar-admin.ts</span>
+      <span><span style="color:var(--c-kw)">export async function</span> <span style="color:var(--c-func)">verificarAdmin</span>(request, reply) {</span>
+      <span>&nbsp;&nbsp;<span style="color:var(--c-kw)">if</span> (<span style="color:var(--accent)">request.user.perfil !== "admin"</span>) {</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> reply.status(<span style="color:var(--blue)">403</span>).send({ message: <span style="color:var(--c-strq)">"Só o administrador pode fazer isso"</span> })</span>
+      <span>&nbsp;&nbsp;}</span>
+      <span>}</span>
+    </div>
+    <div class="sub" data-step="2" style="max-width:60ch">E de onde vem o <code>request.user.perfil</code>?</div>
+    <div class="rows" style="gap:7px">
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.9vw,23px)"><span class="num">1</span><div>A tabela <b>usuario</b> tem a coluna <b>perfil</b>: <code>"artista"</code> ou <code>"admin"</code></div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.9vw,23px)"><span class="num">2</span><div>No <b>login</b>, o perfil vai <b>dentro do token</b></div></div>
+      <div class="row" data-step="5" style="font-size:clamp(14px,1.9vw,23px)"><span class="num">3</span><div>O <b>verificarToken</b> lê o token e guarda tudo em <code>request.user</code></div></div>
+    </div>
+    <div class="panel accent" data-step="6" style="font-size:clamp(14px,1.9vw,23px)"><span class="cap">DÁ PRA TROCAR "artista" POR "admin" NO TOKEN?</span><span style="color:var(--ink)">Não: o token é <b>assinado</b>. Mexeu no conteúdo, a assinatura não bate e vem 401.</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar que o porteiro 2 é só um if, e ligar o perfil do banco com o request.user.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Leia o if em voz alta: "se o perfil não for admin, responde 403 e para aqui".</li><li>No auth.routes.ts, mostre o payload do login: { sub: usuario.usuario_id, perfil: usuario.perfil }.</li><li>Cole um token do admin no jwt.io e mostre "perfil": "admin" no payload.</li><li>Se um dia precisar de outro perfil (ex.: "analista"), é só mudar o if. Não precisa complicar antes da hora.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>TESTANDO NO INSOMNIA</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Mesma rota, três respostas</h2>
+    <div class="ep" data-step="1"><span class="m m-post">POST</span>/categoria &nbsp;<span style="color:var(--muted)">{ "nome": "Circo" }</span></div>
+    <div class="rows" style="gap:10px">
+      <div class="row" data-step="2" style="font-size:clamp(14px,1.9vw,23px)"><span class="vtag" style="background:var(--c-op)">401</span><div><b>sem token</b> → parou no porteiro 1 <small style="color:var(--muted)">"Token inválido ou ausente"</small></div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.9vw,23px)"><span class="vtag" style="background:var(--c-op)">403</span><div><b>token do pedro</b> (perfil artista) → parou no porteiro 2 <small style="color:var(--muted)">"Só o administrador..."</small></div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.9vw,23px)"><span class="vtag" style="background:var(--green);color:#08221d">201</span><div><b>token do admin</b> → passou pelos dois, a categoria foi criada</div></div>
+    </div>
+    <div class="grid2" data-step="5">
+      <div class="panel" style="font-size:clamp(14px,1.9vw,23px)"><span class="cap">401</span>"Não sei <b>quem</b> você é."</div>
+      <div class="panel" style="font-size:clamp(14px,1.9vw,23px)"><span class="cap">403</span>"Sei quem você é, mas você <b>não pode</b>."</div>
+    </div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Ver os porteiros funcionando de verdade, com as três situações possíveis.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Na coleção do Insomnia (pasta 3. Categoria): "Cria categoria SEM token", "Cria categoria com token de usuário comum" e "Cria categoria".</li><li>Rode antes o "Login" e o "Login do admin" (pasta 2). O admin vem do seed.</li><li>Pergunte antes de cada uma: "qual status vai voltar?".</li></ul>
+<h4>TEMPO</h4><p class="time">~6 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>COLOCANDO NA PORTA</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Dois jeitos de usar</h2>
+    <div class="output" data-step="1" style="gap:1px;font-size:clamp(10px,1.45vw,18px);padding:10px 16px">
+      <span class="bar">▤ numa rota só · src/routes/evento.routes.ts</span>
+      <span>app.<span style="color:var(--c-func)">post</span>(<span style="color:var(--c-strq)">"/"</span>, { onRequest: <span style="color:var(--accent)">[verificarToken, verificarAdmin]</span> }, ...)</span>
+    </div>
+    <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.45vw,18px);padding:10px 16px">
+      <span class="bar">▤ no arquivo inteiro · src/routes/admin.routes.ts</span>
+      <span>app.<span style="color:var(--c-func)">addHook</span>(<span style="color:var(--c-strq)">"onRequest"</span>, verificarToken)</span>
+      <span>app.<span style="color:var(--c-func)">addHook</span>(<span style="color:var(--c-strq)">"onRequest"</span>, verificarAdmin)</span>
+      <span style="color:var(--green)">// vale pra TODAS as rotas deste arquivo: por isso o painel inteiro fica protegido</span>
+    </div>
+    <div class="panel" data-step="3" style="color:#e78a70;background:rgba(207,74,58,.1)"><span class="cap">A ORDEM IMPORTA</span><span style="color:var(--ink)">Primeiro o <b>verificarToken</b>, depois o <b>verificarAdmin</b>. É o verificarToken que preenche o <code>request.user</code> que o verificarAdmin lê.</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar onde os porteiros entram no código: rota por rota, ou no arquivo todo.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Regra de bolso: se TODAS as rotas do arquivo têm a mesma regra (como o /admin), use addHook. Se cada rota é diferente (como o /evento e o /categoria, que têm rotas públicas e rotas só do admin), use o onRequest na rota.</li><li>Lembre da aula de rotas: cada arquivo de rotas é um plugin, e o addHook vale só dentro dele.</li><li>Inverta a ordem ao vivo e mostre o erro: request.user ainda não existe.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>O QUE O PORTEIRO NÃO RESOLVE</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Regras que precisam olhar o banco</h2>
+    <div class="sub" data-step="1" style="max-width:58ch">O porteiro só enxerga o token. "É o <b>seu</b> perfil?" e "seu cadastro está <b>aprovado</b>?" estão no banco: quem confere é a <b>rota</b>.</div>
+    <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.45vw,18px);padding:10px 16px">
+      <span class="bar">▤ src/routes/artista.routes.ts · PUT /artista/:id (só o dono ou o admin)</span>
+      <span><span style="color:var(--c-kw)">const</span> artista = <span style="color:var(--c-kw)">await</span> connection(<span style="color:var(--c-strq)">"artista"</span>).where({ artista_id: id }).first()</span>
+      <span>&nbsp;</span>
+      <span><span style="color:var(--c-kw)">const</span> ehDono = artista.usuario_id === <span style="color:var(--accent)">request.user.sub</span></span>
+      <span><span style="color:var(--c-kw)">const</span> ehAdmin = <span style="color:var(--accent)">request.user.perfil</span> === <span style="color:var(--c-strq)">"admin"</span></span>
+      <span><span style="color:var(--c-kw)">if</span> (!ehDono &amp;&amp; !ehAdmin) {</span>
+      <span>&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> reply.status(<span style="color:var(--blue)">403</span>).send({ message: <span style="color:var(--c-strq)">"Você só pode editar o seu próprio cadastro"</span> })</span>
+      <span>}</span>
+    </div>
+    <div class="rows" style="gap:6px">
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.9vw,23px)"><span class="mk">▸</span><div>"Tenho interesse" faz igual: busca o artista do usuário e confere <code>status === "aprovado"</code></div></div>
+    </div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Separar as duas coisas: o que o middleware resolve (quem é e qual perfil) e o que só a rota resolve (regras que dependem do registro no banco).</p>
+<h4>CONDUZA ASSIM</h4><ul><li>sub = o id de quem está logado. usuario_id = o dono daquele artista. Se forem iguais, é o dono.</li><li>O admin (ehAdmin) também pode editar qualquer um: por isso as duas condições.</li><li>Por que "artista aprovado" não virou middleware? Porque precisa consultar a tabela artista. Daria pra fazer um middleware que consulta o banco, mas pra um caso só, dentro da rota fica mais simples de ler.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
   <section class="slide">
-    <div class="eyebrow"><span class="sq"></span>COMO LER ESTA AULA</div>
+    <div class="eyebrow"><span class="sq"></span>PARTE 2 · AS TELAS</div>
     <h2>A tela pede, a API responde</h2>
     <div class="diagram" data-step="1">
       <div class="node"><span class="ic">◧</span>tela<br><small style="color:var(--muted)">o site (front)</small></div>
@@ -328,6 +611,218 @@ h2{font-size:clamp(24px,4.4vw,56px); line-height:1.1; font-weight:400; text-shad
     <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar que filtro de tela = <span>query string</span> na requisição. É o assunto "listar com filtros" da aula de CRUD, visto pelo lado do front.</p>
 <h4>CONDUZA ASSIM</h4><ul><li>Clique nos filtros do site e vá montando a URL na lousa, parâmetro por parâmetro.</li><li>Os filtros se somam com &amp;. Cada um que vem vira um where na consulta (o if do listarArtistas).</li><li>Categoria e serviço aceitam o nome ou o id. Bairro usa o id, que vem do GET /bairro (próximo slide).</li></ul>
 <h4>TEMPO</h4><p class="time">~6 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>POR DENTRO DO GET /artista</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">A rota só chama uma função</h2>
+<div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.5vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/routes/artista.routes.ts</span>
+      <span>app.<span style="color:var(--c-func)">get</span>(<span style="color:var(--c-strq)">"/"</span>, <span style="color:var(--c-kw)">async</span> (request) =&gt; {</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">const</span> filtros = request.query</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> <span style="color:var(--c-func)">listarArtistas</span>({ ...filtros, status: <span style="color:var(--c-strq)">"aprovado"</span> })</span>
+      <span>})</span>
+    </div>
+    <div class="rows" style="gap:7px">
+      <div class="row" data-step="2" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div><code>request.query</code> = os filtros da URL: <code>{ categoria: "Música", busca: "mar" }</code></div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div><code>{ ...filtros, status: "aprovado" }</code> = copia os filtros e <b>força</b> o status. O visitante nunca vê pendente.</div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div>A função mora em <code>src/shared/artistas.ts</code> porque o <b>mapa</b> e o <b>painel</b> também usam.</div></div>
+    </div>
+    <div class="panel accent" data-step="5" style="font-size:clamp(14px,1.85vw,22px)"><span class="cap">O QUE A listarArtistas FAZ, EM 4 PASSOS</span><span style="color:var(--ink)"><b>1</b> monta a consulta · <b>2</b> põe os filtros que vieram · <b>3</b> vai no banco · <b>4</b> junta as categorias de cada artista</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Dar o mapa da função antes de entrar nela. Ela tem ~50 linhas, mas são só 4 passos.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>No spread, o que vem depois ganha: mesmo que alguém mande ?status=pendente, o status: "aprovado" escrito por último substitui.</li><li>O painel (/admin/artistas) chama a mesma função SEM forçar o status: por isso lá dá pra filtrar pendentes.</li><li>Abra o arquivo src/shared/artistas.ts e deixe aberto durante os próximos slides.</li></ul>
+<h4>TEMPO</h4><p class="time">~4 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · PASSO 1</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Montar a consulta base</h2>
+<div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.5vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/shared/artistas.ts</span>
+      <span><span style="color:var(--c-kw)">const</span> query = <span style="color:var(--c-func)">connection</span>(<span style="color:var(--c-strq)">"artista"</span>)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">leftJoin</span>(<span style="color:var(--c-strq)">"bairro"</span>, <span style="color:var(--c-strq)">"bairro.bairro_id"</span>, <span style="color:var(--c-strq)">"artista.bairro_id"</span>)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">select</span>(<span style="color:var(--c-strq)">"artista.artista_id"</span>, <span style="color:var(--c-strq)">"artista.slug"</span>, <span style="color:var(--c-strq)">"artista.nome_artistico"</span>, ...</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-strq)">"bairro.nome as bairro_nome"</span>)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">orderBy</span>(<span style="color:var(--c-strq)">"artista.nome_artistico"</span>)</span>
+    </div>
+    <div class="rows" style="gap:7px">
+      <div class="row" data-step="2" style="font-size:clamp(14px,1.85vw,22px)"><span class="vtag" style="background:var(--c-punct)">connection("artista")</span><div>a tabela principal</div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.85vw,22px)"><span class="vtag" style="background:var(--c-punct)">leftJoin</span><div>traz o <b>bairro</b> junto, ligando pelo <code>bairro_id</code>. "left" = artista <b>sem</b> bairro também aparece.</div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.85vw,22px)"><span class="vtag" style="background:var(--c-punct)">as bairro_nome</span><div>dá outro nome pra coluna, pra não confundir com outros "nome"</div></div>
+      <div class="row" data-step="5" style="font-size:clamp(14px,1.85vw,22px)"><span class="vtag" style="background:var(--c-punct)">orderBy</span><div>ordem alfabética pelo nome artístico</div></div>
+    </div>
+    <div class="panel" data-step="6" style="color:#e78a70;background:rgba(207,74,58,.1);font-size:clamp(14px,1.85vw,22px)"><span class="cap">ATENÇÃO</span><span style="color:var(--ink)">Isso ainda <b>não foi no banco</b>. O Knex só está <b>montando</b> a consulta, como quem monta um pedido. Ele só vai no banco no <code>await</code>.</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>A ideia mais importante da função: a consulta é montada aos poucos e só roda no await. É isso que permite os ifs do próximo passo.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Repare que não tem await na primeira linha. A variável query guarda o "pedido", não o resultado.</li><li>Por que leftJoin e não join? Com join, um artista sem bairro_id sumiria da lista.</li><li>O select escolhe só os campos do cartão: CPF e nome civil nem saem do banco.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · PASSO 2</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Os filtros simples: um if pra cada</h2>
+<div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.5vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/shared/artistas.ts</span>
+      <span><span style="color:var(--c-kw)">if</span> (filtros.status) query.<span style="color:var(--c-func)">where</span>(<span style="color:var(--c-strq)">"artista.status"</span>, filtros.status)</span>
+      <span><span style="color:var(--c-kw)">if</span> (filtros.bairro) query.<span style="color:var(--c-func)">where</span>(<span style="color:var(--c-strq)">"artista.bairro_id"</span>, filtros.bairro)</span>
+      <span><span style="color:var(--c-kw)">if</span> (filtros.busca) query.<span style="color:var(--c-func)">whereLike</span>(<span style="color:var(--c-strq)">"artista.nome_artistico"</span>, <span style="color:var(--c-strq)">`%${filtros.busca}%`</span>)</span>
+      <span>&nbsp;</span>
+      <span><span style="color:var(--c-kw)">const</span> limite = <span style="color:var(--c-func)">Number</span>(filtros.limite)</span>
+      <span><span style="color:var(--c-kw)">if</span> (Number.<span style="color:var(--c-func)">isInteger</span>(limite) &amp;&amp; limite &gt; <span style="color:var(--blue)">0</span>) query.<span style="color:var(--c-func)">limit</span>(limite)</span>
+    </div>
+    <div class="rows" style="gap:7px">
+      <div class="row" data-step="2" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div>Veio o filtro? <b>acrescenta</b> um where no pedido. Não veio? <b>pula</b>.</div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div><code>%mar%</code> = "tem <b>mar</b> em qualquer parte do nome": <b>Mar</b>ina, O<b>mar</b>, A<b>mar</b>al</div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div><code>Number("4")</code> vira 4. <code>Number("abc")</code> vira NaN, e o if <b>ignora</b>.</div></div>
+    </div>
+    <div class="output" data-step="5" style="gap:1px;font-size:clamp(11px,1.5vw,19px);padding:9px 15px">
+      <span class="bar">▤ ?bairro=123&amp;busca=mar → o pedido ganhou</span>
+      <span>... <span style="color:var(--accent)">WHERE</span> artista.status = 'aprovado' <span style="color:var(--accent)">AND</span> artista.bairro_id = '123' <span style="color:var(--accent)">AND</span> nome_artistico <span style="color:var(--accent)">LIKE</span> '%mar%'</span>
+    </div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar o padrão "if + where" que monta a consulta conforme o que veio na URL.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Os wheres se somam com AND: cada filtro a mais deixa a lista menor.</li><li>O status sempre vem (a rota força "aprovado"), por isso ele aparece no WHERE do exemplo.</li><li>Pra ver o SQL de verdade: coloque console.log(query.toString()) antes do await e olhe o terminal.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · PASSO 2 (O DIFÍCIL)</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Filtrar por categoria: a ideia</h2>
+    <div class="sub" data-step="1" style="max-width:62ch">A categoria <b>não fica</b> na tabela artista: fica na <b>artista_categoria</b>, porque um artista pode ter várias.</div>
+    <div class="lado" style="align-items:center">
+      <div class="output" data-step="2" style="gap:1px;font-size:clamp(11px,1.5vw,19px);padding:9px 15px">
+        <span class="bar">▤ artista_categoria</span>
+        <span><span style="color:var(--accent)">Marina</span> · Música</span>
+        <span>Marina · Dança</span>
+        <span>Zé · Teatro</span>
+        <span><span style="color:var(--accent)">Ana</span>&nbsp;&nbsp;&nbsp;· Música</span>
+      </div>
+      <div class="rows" style="gap:10px;flex:1;min-width:260px">
+        <div class="row" data-step="3" style="font-size:clamp(14px,1.85vw,22px)"><span class="num">1</span><div>"Quem tem <b>Música</b>?" → a lista <b style="color:var(--accent)">[Marina, Ana]</b></div></div>
+        <div class="row" data-step="4" style="font-size:clamp(14px,1.85vw,22px)"><span class="num">2</span><div>"Mostra só os artistas que estão <b>nessa lista</b>"</div></div>
+      </div>
+    </div>
+    <div class="panel accent" data-step="5" style="font-size:clamp(14px,1.85vw,22px)"><span class="cap">NO KNEX</span><span style="color:var(--ink)">O passo 1 é uma <b>consulta dentro da consulta</b>. O passo 2 é o <code>whereIn</code>: "o id está nessa lista?"</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Entender a subconsulta sem código: é só "monta uma lista de ids, depois filtra por ela".</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Desenhe a tabela artista_categoria no quadro e faça o passo 1 com a turma.</li><li>Pergunte: "por que não dá um where na tabela artista?". Porque lá não existe coluna de categoria.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · PASSO 2 (O DIFÍCIL)</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Filtrar por categoria: o código</h2>
+<div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.5vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/shared/artistas.ts</span>
+      <span><span style="color:var(--c-kw)">const</span> categoria = filtros.categoria</span>
+      <span><span style="color:var(--c-kw)">if</span> (categoria) {</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;query.<span style="color:var(--c-func)">whereIn</span>(<span style="color:var(--c-strq)">"artista.artista_id"</span>,          <span style="color:var(--green)">// 2. o id do artista está nessa lista?</span></span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-func)">connection</span>(<span style="color:var(--c-strq)">"artista_categoria"</span>)           <span style="color:var(--green)">// 1. a lista: quem tem essa categoria</span></span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">join</span>(<span style="color:var(--c-strq)">"categoria"</span>, <span style="color:var(--c-strq)">"categoria.categoria_id"</span>, <span style="color:var(--c-strq)">"artista_categoria.categoria_id"</span>)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">where</span>(<span style="color:var(--c-strq)">"categoria.categoria_id"</span>, categoria).<span style="color:var(--c-func)">orWhere</span>(<span style="color:var(--c-strq)">"categoria.nome"</span>, categoria)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">select</span>(<span style="color:var(--c-strq)">"artista_categoria.artista_id"</span>))</span>
+      <span>}</span>
+    </div>
+    <div class="rows" style="gap:7px">
+      <div class="row" data-step="2" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div><code>join("categoria", ...)</code> traz o <b>nome</b> da categoria, pra dar pra filtrar por "Música"</div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div><code>where(id).orWhere(nome)</code> aceita <code>?categoria=Música</code> <b>ou</b> <code>?categoria=&lt;id&gt;</code></div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div><code>select("artista_categoria.artista_id")</code> = devolve <b>só os ids</b>: é a lista</div></div>
+      <div class="row" data-step="5" style="font-size:clamp(14px,1.85vw,22px)"><span class="mk">▸</span><div>O filtro de <b>serviço</b> logo abaixo é <b>igualzinho</b>, trocando por artista_servico e servico</div></div>
+    </div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Ligar o desenho do slide anterior com o código: leia de dentro pra fora.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Leia primeiro o bloco de dentro (connection("artista_categoria")...): é a lista. Depois o whereIn de fora.</li><li>Repare que a consulta de dentro não tem await: ela vai junto, dentro do pedido principal. É uma ida ao banco só.</li><li>Desafio: peça pra turma achar o bloco do serviço no arquivo e dizer o que mudou.</li></ul>
+<h4>TEMPO</h4><p class="time">~6 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · PASSO 3</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Agora sim: ir no banco</h2>
+<div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.5vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/shared/artistas.ts</span>
+      <span><span style="color:var(--c-kw)">const</span> artistas = <span style="color:var(--c-kw)">await</span> query</span>
+    </div>
+    <div class="sub" data-step="2" style="max-width:60ch">O <code>await</code> pega o pedido montado, transforma em SQL e manda pro banco. Pra <code>?categoria=Música&amp;busca=mar</code>:</div>
+    <div class="output" data-step="3" style="gap:1px;font-size:clamp(10px,1.4vw,18px);padding:9px 15px">
+      <span class="bar">▤ o SQL que o Knex montou (resumido)</span>
+      <span><span style="color:var(--accent)">select</span> artista.artista_id, artista.slug, ..., bairro.nome <span style="color:var(--accent)">as</span> bairro_nome</span>
+      <span><span style="color:var(--accent)">from</span> artista</span>
+      <span><span style="color:var(--accent)">left join</span> bairro <span style="color:var(--accent)">on</span> bairro.bairro_id = artista.bairro_id</span>
+      <span><span style="color:var(--accent)">where</span> artista.status = 'aprovado'</span>
+      <span>&nbsp;&nbsp;<span style="color:var(--accent)">and</span> artista.nome_artistico <span style="color:var(--accent)">like</span> '%mar%'</span>
+      <span>&nbsp;&nbsp;<span style="color:var(--accent)">and</span> artista.artista_id <span style="color:var(--accent)">in</span> (<span style="color:var(--accent)">select</span> artista_id <span style="color:var(--accent)">from</span> artista_categoria ... <span style="color:var(--accent)">where</span> categoria.nome = 'Música')</span>
+      <span><span style="color:var(--accent)">order by</span> artista.nome_artistico</span>
+    </div>
+    <div class="lead" data-step="4" style="font-size:clamp(15px,2vw,24px);max-width:none">Volta uma lista de artistas... mas <b>sem as categorias</b>. E o cartão precisa delas.</div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Ver que tudo dos passos 1 e 2 vira UM comando SQL, e que ele só roda aqui.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Ao vivo: console.log(query.toString()) logo antes dessa linha, chame a rota no Insomnia e mostre o SQL no terminal.</li><li>Compare cada linha do SQL com o pedaço de código que gerou ela.</li><li>Por que não veio a categoria? Porque o select não pegou nada da artista_categoria (e um artista pode ter várias: viraria linha repetida).</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · PASSO 4</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">As categorias de todos, numa consulta só</h2>
+<div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.5vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/shared/artistas.ts</span>
+      <span><span style="color:var(--c-kw)">const</span> ids = artistas.<span style="color:var(--c-func)">map</span>((a) =&gt; a.artista_id)      <span style="color:var(--green)">// ["id-marina", "id-ana"]</span></span>
+      <span>&nbsp;</span>
+      <span><span style="color:var(--c-kw)">const</span> categorias = ids.length === <span style="color:var(--blue)">0</span> ? [] : <span style="color:var(--c-kw)">await</span> <span style="color:var(--c-func)">connection</span>(<span style="color:var(--c-strq)">"artista_categoria"</span>)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">join</span>(<span style="color:var(--c-strq)">"categoria"</span>, <span style="color:var(--c-strq)">"categoria.categoria_id"</span>, <span style="color:var(--c-strq)">"artista_categoria.categoria_id"</span>)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">whereIn</span>(<span style="color:var(--c-strq)">"artista_categoria.artista_id"</span>, ids)</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">select</span>(<span style="color:var(--c-strq)">"artista_categoria.artista_id"</span>, <span style="color:var(--c-strq)">"categoria.categoria_id"</span>, <span style="color:var(--c-strq)">"categoria.nome"</span>)</span>
+    </div>
+    <div class="grid2" data-step="2">
+      <div class="panel" style="font-size:clamp(13px,1.7vw,21px)"><span class="cap">JEITO RUIM</span>Uma consulta <b>por artista</b>. 100 artistas = <b>100 idas</b> ao banco.</div>
+      <div class="panel" style="font-size:clamp(13px,1.7vw,21px)"><span class="cap">JEITO DA FUNÇÃO</span>Junta os ids e pede as categorias de <b>todos de uma vez</b>: <b>1 ida</b>.</div>
+    </div>
+    <div class="rows" style="gap:6px">
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.8vw,22px)"><span class="mk">▸</span><div><code>ids.length === 0 ? []</code> = não achou artista? nem vai no banco.</div></div>
+    </div>
+    <div class="output" data-step="4" style="gap:1px;font-size:clamp(10px,1.4vw,18px);padding:9px 15px">
+      <span class="bar">▤ categorias (uma lista só, de todos)</span>
+      <span>[ { artista_id: <span style="color:var(--c-strq)">"id-marina"</span>, nome: <span style="color:var(--c-strq)">"Música"</span> }, { artista_id: <span style="color:var(--c-strq)">"id-marina"</span>, nome: <span style="color:var(--c-strq)">"Dança"</span> },</span>
+      <span>&nbsp;&nbsp;{ artista_id: <span style="color:var(--c-strq)">"id-ana"</span>, nome: <span style="color:var(--c-strq)">"Música"</span> } ]</span>
+    </div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar um cuidado de desempenho simples: buscar tudo de uma vez em vez de uma consulta dentro de um for.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>map pega cada artista e devolve só o id: vira uma lista de ids.</li><li>whereIn com essa lista: "as categorias de qualquer um desses artistas".</li><li>O resultado vem misturado (de todos). O próximo passo separa de quem é cada uma.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · PASSO 4 (FIM)</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">Entregar cada categoria pro seu artista</h2>
+<div class="output" data-step="1" style="gap:1px;font-size:clamp(11px,1.5vw,20px);padding:10px 16px">
+      <span class="bar">▤ src/shared/artistas.ts</span>
+      <span><span style="color:var(--c-kw)">return</span> artistas.<span style="color:var(--c-func)">map</span>((a) =&gt; ({</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;...a,                                               <span style="color:var(--green)">// tudo que o artista já tinha</span></span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;categorias: categorias</span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">filter</span>((c) =&gt; c.artista_id === a.artista_id)    <span style="color:var(--green)">// só as categorias DELE</span></span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<span style="color:var(--c-func)">map</span>((c) =&gt; ({ categoria_id: c.categoria_id, nome: c.nome })),</span>
+      <span>}))</span>
+    </div>
+    <div class="rows" style="gap:7px">
+      <div class="row" data-step="2" style="font-size:clamp(14px,1.8vw,22px)"><span class="vtag" style="background:var(--c-punct)">map</span><div>pra <b>cada</b> artista, monta um objeto novo</div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.8vw,22px)"><span class="vtag" style="background:var(--c-punct)">filter</span><div>da lista misturada, fica só o que é <b>dele</b></div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.8vw,22px)"><span class="vtag" style="background:var(--c-punct)">map</span><div>deixa só <b>id</b> e <b>nome</b> (o artista_id ali já seria repetido)</div></div>
+    </div>
+    <div class="output" data-step="5" style="gap:1px;font-size:clamp(10px,1.4vw,18px);padding:9px 15px">
+      <span class="bar">▤ o que a rota devolve (cada artista)</span>
+      <span>{ nome_artistico: <span style="color:var(--c-strq)">"Marina Sol"</span>, bairro_nome: <span style="color:var(--c-strq)">"Centro"</span>, ..., <span style="color:var(--accent)">categorias: [{ nome: "Música" }, { nome: "Dança" }]</span> }</span>
+    </div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Fechar a função: os dados vieram de 2 consultas e são juntados em JavaScript.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Os parênteses em ({ ... }) são pra arrow function devolver um objeto direto.</li><li>Volte no slide "Talentos em destaque": o ① do cartão (Música) vem exatamente desse categorias.</li></ul>
+<h4>TEMPO</h4><p class="time">~5 min</p></div>
+  </section>
+
+  <section class="slide" style="gap:12px">
+    <div class="eyebrow"><span class="sq"></span>listarArtistas · RESUMO</div>
+    <h2 style="font-size:clamp(20px,3.6vw,42px)">A função inteira em 4 passos</h2>
+    <div class="rows" style="gap:11px">
+      <div class="row" data-step="1" style="font-size:clamp(14px,1.9vw,23px)"><span class="num">1</span><div><b>Monta</b> a consulta: artista + bairro, em ordem alfabética <small style="color:var(--muted)">(ainda não foi no banco)</small></div></div>
+      <div class="row" data-step="2" style="font-size:clamp(14px,1.9vw,23px)"><span class="num">2</span><div><b>Filtra</b>: um if pra cada filtro que veio; categoria e serviço pela tabela de ligação</div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,1.9vw,23px)"><span class="num">3</span><div><b>Vai no banco</b> com o <code>await</code> <small style="color:var(--muted)">(ida nº 1)</small></div></div>
+      <div class="row" data-step="4" style="font-size:clamp(14px,1.9vw,23px)"><span class="num">4</span><div><b>Junta</b> as categorias de todos numa consulta <small style="color:var(--muted)">(ida nº 2)</small> e entrega cada uma pro seu artista</div></div>
+    </div>
+    <div class="panel accent" data-step="5" style="font-size:clamp(14px,1.9vw,23px)"><span class="cap">NÃO IMPORTA QUANTOS ARTISTAS</span><span style="color:var(--ink)">São sempre <b>2 idas</b> ao banco: uma pros artistas, outra pras categorias.</span></div>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Fixar a estrutura da função, pra eles conseguirem ler sozinhos.</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Peça pra alguém explicar a função em voz alta usando só esses 4 passos.</li><li>Exercício: acrescentar o filtro ?tipo_agente=coletivo. É só mais um if no passo 2.</li></ul>
+<h4>TEMPO</h4><p class="time">~4 min</p></div>
   </section>
 
   <section class="slide" style="gap:12px">
@@ -407,8 +902,8 @@ h2{font-size:clamp(24px,4.4vw,56px); line-height:1.1; font-weight:400; text-shad
       <div class="row" data-step="3" style="font-size:clamp(14px,2vw,24px)"><span class="ep" style="font-size:.8em;padding:4px 10px"><span class="m m-post">POST</span>/evento/:id/interesse</span><div>o botão <b>"Tenho interesse"</b></div></div>
     </div>
     <div class="panel" data-step="4" style="color:#e78a70;background:rgba(207,74,58,.1)"><span class="cap">QUEM PODE CLICAR?</span><span style="color:var(--ink)">Precisa estar <b>logado</b> E ser <b>artista aprovado</b>. É o primeiro requisito da tela: "Ter perfil aprovado na plataforma".</span></div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar um botão que tem regra de quem pode usar. Isso puxa a segunda parte da aula (os porteiros).</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Pergunte: "como a API sabe que quem clicou é artista aprovado?". Deixe a pergunta no ar: a resposta vem nos próximos slides.</li><li>Do outro lado, a prefeitura vê quem demonstrou interesse em GET /evento/:id/interesses.</li></ul>
+    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar um botão que tem regra de quem pode usar: lembra da parte 1?</p>
+<h4>CONDUZA ASSIM</h4><ul><li>Pergunte: "quais porteiros essa rota tem?". Resposta: verificarToken, e a própria rota confere se o cadastro está aprovado (o "o que o porteiro não resolve" da parte 1).</li><li>Do outro lado, a prefeitura vê quem demonstrou interesse em GET /evento/:id/interesses.</li></ul>
 <h4>TEMPO</h4><p class="time">~4 min</p></div>
   </section>
 
@@ -447,174 +942,6 @@ h2{font-size:clamp(24px,4.4vw,56px); line-height:1.1; font-weight:400; text-shad
 <h4>TEMPO</h4><p class="time">~5 min</p></div>
   </section>
 
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>PARTE 2 · OS PORTEIROS</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">Quatro tipos de pessoa usam o site</h2>
-    <div class="quem" data-step="1">
-      <div class="panel"><b style="color:var(--green)">Visitante</b>sem login<br><small style="color:var(--muted)">vê busca, perfis, mapa, eventos; manda contato</small></div>
-      <div class="panel"><b style="color:var(--blue)">Logado</b>tem conta<br><small style="color:var(--muted)">pode se cadastrar como artista</small></div>
-      <div class="panel"><b style="color:var(--accent)">Artista aprovado</b>cadastro aprovado<br><small style="color:var(--muted)">"Tenho interesse", edita o próprio perfil</small></div>
-      <div class="panel"><b style="color:var(--c-op)">Prefeitura</b>perfil admin ou analista<br><small style="color:var(--muted)">o painel inteiro: aprovar, eventos...</small></div>
-    </div>
-    <div class="lead" data-step="2" style="font-size:clamp(15px,2.2vw,26px)">A API precisa descobrir, <b>em cada requisição</b>, qual dessas pessoas está chamando.</div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Antes de qualquer código: quem é quem no sistema. Tudo que vem depois é a API respondendo "quem é você?" e "você pode?".</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Peça pra turma classificar telas: "Mapa Cultural é de quem? Botão Aprovar é de quem? Tenho interesse?".</li><li>Repare: "Artista aprovado" não é um perfil escrito no usuário. É alguém logado que TEM um cadastro de artista com status aprovado. Isso vai importar daqui a pouco.</li></ul>
-<h4>TEMPO</h4><p class="time">~4 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>POR QUE PORTEIROS?</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">Esconder o botão não protege</h2>
-    <div class="sub" data-step="1" style="max-width:56ch">O visitante não vê o botão "Aprovar" no site. Mas a <b>rota</b> continua lá.</div>
-    <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.5vw,19px);padding:10px 16px">
-      <span class="bar">▤ qualquer pessoa, no Insomnia, sem passar pelo site</span>
-      <span class="val">PATCH http://localhost:3333/admin/artistas/123/status</span>
-      <span>{ <span style="color:var(--c-strq)">"status"</span>: <span style="color:var(--c-strq)">"aprovado"</span> }</span>
-    </div>
-    <div class="lead" data-step="3" style="font-size:clamp(15px,2.2vw,26px)">Sem proteção na <b>API</b>, o artista se aprova sozinho.</div>
-    <div class="panel accent" data-step="4"><span class="cap">REGRA DE OURO</span><span style="color:var(--ink)">O front <b>esconde</b> o que a pessoa não deve ver. A API <b>barra</b> o que a pessoa não pode fazer. As duas coisas, sempre.</span></div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>O "porquê" dos middlewares: segurança tem que estar no back, porque qualquer um consegue chamar a API direto.</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Demonstração: comente as duas linhas de addHook do admin.routes.ts, e aprove um artista pelo Insomnia sem token nenhum. Depois descomente e mostre o 401.</li><li>Lembre: o testador-de-api.html e o Insomnia são exatamente isso, "chamar a API sem passar pelo site".</li></ul>
-<h4>TEMPO</h4><p class="time">~5 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>PENSA ASSIM</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">Uma festa com pulseira</h2>
-    <div class="rows" style="gap:12px">
-      <div class="row" data-step="1" style="font-size:clamp(14px,2vw,24px)"><span class="vtag" style="background:var(--c-kw)">portaria</span><div>"Tem pulseira?" Não tem → fica na rua. <small>= <b>verificarToken</b> → 401</small></div></div>
-      <div class="row" data-step="2" style="font-size:clamp(14px,2vw,24px)"><span class="vtag" style="background:var(--c-var)">área VIP</span><div>"Sua pulseira é VIP?" Não é → volta. <small>= <b>verificarPerfil</b> → 403</small></div></div>
-      <div class="row" data-step="3" style="font-size:clamp(14px,2vw,24px)"><span class="vtag" style="background:var(--c-func);color:var(--c-func-t)">armário</span><div>"Esse armário é seu?" Só abre o seu. <small>= conferido <b>dentro da rota</b> → 403</small></div></div>
-    </div>
-    <div class="lead" data-step="4" style="font-size:clamp(15px,2.2vw,26px)">Os porteiros ficam <b>antes</b> da rota. Se barrarem, a rota <b>nem roda</b>.</div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Uma imagem simples pros três níveis de proteção, antes de qualquer código.</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Pulseira = token (da aula de JWT). A cor da pulseira = o perfil que vai dentro do token.</li><li>O armário é diferente: o porteiro da entrada não sabe de quem é cada armário. Quem confere é a própria rota, olhando no banco. É o próximo-próximo slide.</li></ul>
-<h4>TEMPO</h4><p class="time">~4 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>DE ONDE VEM O PERFIL?</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">A cor da pulseira</h2>
-    <div class="rows" style="gap:9px">
-      <div class="row" data-step="1" style="font-size:clamp(14px,2vw,24px)"><span class="num">1</span><div>A tabela <b>usuario</b> tem a coluna <b>perfil</b>: <code>"artista"</code> ou <code>"admin"</code></div></div>
-      <div class="row" data-step="2" style="font-size:clamp(14px,2vw,24px)"><span class="num">2</span><div>No login, a API coloca o perfil <b>dentro do token</b></div></div>
-      <div class="row" data-step="3" style="font-size:clamp(14px,2vw,24px)"><span class="num">3</span><div>Toda requisição leva o token no header <b>Authorization</b></div></div>
-      <div class="row" data-step="4" style="font-size:clamp(14px,2vw,24px)"><span class="num">4</span><div>O porteiro lê o token e encontra <b>request.user.perfil</b></div></div>
-    </div>
-    <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.5vw,19px);padding:10px 16px">
-      <span class="bar">▤ src/routes/auth.routes.ts · no login</span>
-      <span><span style="color:var(--c-kw)">const</span> payload = { sub: usuario.usuario_id, <span style="color:var(--accent)">perfil: usuario.perfil</span> }</span>
-    </div>
-    <div class="panel accent" data-step="5"><span class="cap">DÁ PRA FALSIFICAR?</span><span style="color:var(--ink)">Não: o token é <b>assinado</b>. Trocou "artista" por "admin"? A assinatura não bate e vem 401.</span></div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Ligar o perfil do banco com o porteiro. É a peça que costuma faltar na cabeça deles: "como o middleware sabe que eu sou admin?".</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Todo usuário criado pelo POST /usuario nasce com perfil "artista" (o padrão da migration). O admin vem do seed.</li><li>Cole um token do admin no jwt.io e mostre o "perfil": "admin" no payload.</li><li>Ligue com a aula de JWT: a assinatura com o JWT_SECRET é o que impede a falsificação.</li></ul>
-<h4>TEMPO</h4><p class="time">~5 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>PORTEIRO 1 · A PORTARIA</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">verificarToken: "tem pulseira?"</h2>
-    <div class="output" data-step="1" style="gap:1px;font-size:clamp(10px,1.5vw,19px);padding:10px 16px">
-      <span class="bar">▤ src/middlewares/verificar-token.ts</span>
-      <span><span style="color:var(--c-kw)">export async function</span> <span style="color:var(--c-func)">verificarToken</span>(request, reply) {</span>
-      <span>&nbsp;&nbsp;<span style="color:var(--c-kw)">try</span> {</span>
-      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">await</span> request.<span style="color:var(--c-func)">jwtVerify</span>()&nbsp;&nbsp;<span style="color:var(--green)">// lê e confere o token</span></span>
-      <span>&nbsp;&nbsp;} <span style="color:var(--c-kw)">catch</span> (erro) {</span>
-      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> reply.status(<span style="color:var(--blue)">401</span>).send({ message: <span style="color:var(--c-strq)">"Token inválido ou ausente"</span> })</span>
-      <span>&nbsp;&nbsp;}</span>
-      <span>}</span>
-    </div>
-    <div class="grid2" data-step="2">
-      <div class="panel"><span class="cap">SEM TOKEN</span>Responde <span style="color:var(--c-op)">401</span> e a rota <b>nem roda</b>.</div>
-      <div class="panel"><span class="cap">COM TOKEN</span>Não responde nada: <b>deixa passar</b>, e o <code>request.user</code> fica preenchido.</div>
-    </div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Relembrar o middleware da aula de JWT, agora com a analogia da portaria.</p>
-<h4>CONDUZA ASSIM</h4><ul><li>O detalhe importante: "deixar passar" = a função termina sem responder. Se ela responde (return reply...), a requisição para ali.</li><li>Depois dele, request.user.sub (quem é) e request.user.perfil (a cor da pulseira) existem em qualquer rota.</li></ul>
-<h4>TEMPO</h4><p class="time">~4 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>PORTEIRO 2 · A ÁREA VIP</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">Primeiro, a versão mais simples</h2>
-    <div class="output" data-step="1" style="gap:1px;font-size:clamp(10px,1.5vw,19px);padding:10px 16px">
-      <span class="bar">▤ um porteiro só pra admin</span>
-      <span><span style="color:var(--c-kw)">async function</span> <span style="color:var(--c-func)">somenteAdmin</span>(request, reply) {</span>
-      <span>&nbsp;&nbsp;<span style="color:var(--c-kw)">if</span> (<span style="color:var(--accent)">request.user.perfil !== "admin"</span>) {</span>
-      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> reply.status(<span style="color:var(--blue)">403</span>).send({ message: <span style="color:var(--c-strq)">"Você não tem permissão para isso"</span> })</span>
-      <span>&nbsp;&nbsp;}</span>
-      <span>}</span>
-    </div>
-    <div class="sub" data-step="2" style="max-width:58ch">Funciona! Mas e quando o <b>analista</b> também pode? E uma rota só pra outro perfil? Uma função pra cada caso?</div>
-    <div class="panel accent" data-step="3"><span class="cap">A IDEIA</span><span style="color:var(--ink)">Uma <b>fábrica de porteiros</b>: você diz quem pode entrar, e ela monta o porteiro certo.</span></div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Chegar no verificarPerfil pelo caminho natural: primeiro a versão fixa, depois a necessidade de generalizar.</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Pode até digitar o somenteAdmin com a turma e usar numa rota. Funciona igualzinho.</li><li>Deixe eles sugerirem: "e se a função recebesse a lista de perfis?". É exatamente o próximo slide.</li></ul>
-<h4>TEMPO</h4><p class="time">~4 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>PORTEIRO 2 · A FÁBRICA</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">verificarPerfil: "sua pulseira é VIP?"</h2>
-    <div class="output" data-step="1" style="gap:1px;font-size:clamp(10px,1.45vw,18px);padding:10px 16px">
-      <span class="bar">▤ src/middlewares/verificar-perfil.ts</span>
-      <span><span style="color:var(--c-kw)">export function</span> <span style="color:var(--c-func)">verificarPerfil</span>(<span style="color:var(--accent)">...perfisPermitidos</span>) {&nbsp;&nbsp;<span style="color:var(--green)">// recebe a lista: "admin", "analista"</span></span>
-      <span>&nbsp;&nbsp;<span style="color:var(--c-kw)">return async function</span> (request, reply) {&nbsp;&nbsp;<span style="color:var(--green)">// devolve o porteiro pronto</span></span>
-      <span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">if</span> (!<span style="color:var(--accent)">perfisPermitidos</span>.includes(request.user.perfil)) {</span>
-      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> reply.status(<span style="color:var(--blue)">403</span>).send({ message: <span style="color:var(--c-strq)">"Você não tem permissão para isso"</span> })</span>
-      <span>&nbsp;&nbsp;&nbsp;&nbsp;}</span>
-      <span>&nbsp;&nbsp;}</span>
-      <span>}</span>
-    </div>
-    <div class="rows" style="gap:7px">
-      <div class="row" data-step="2" style="font-size:clamp(14px,1.9vw,23px)"><span class="mk">▸</span><div><code>verificarPerfil("admin")</code> → porteiro que só deixa admin</div></div>
-      <div class="row" data-step="3" style="font-size:clamp(14px,1.9vw,23px)"><span class="mk">▸</span><div><code>verificarPerfil("admin", "analista")</code> → deixa os dois</div></div>
-      <div class="row" data-step="4" style="font-size:clamp(14px,1.9vw,23px)"><span class="mk">▸</span><div>O <code>...</code> junta tudo que você passar numa lista</div></div>
-    </div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Explicar a "função que devolve uma função" sem usar esse termo como obstáculo: é uma fábrica.</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Compare linha a linha com o somenteAdmin: o if é o mesmo. A única diferença é que o "admin" fixo virou a lista perfisPermitidos.</li><li>A função de fora roda UMA vez, quando o servidor sobe (monta o porteiro). A função de dentro roda a CADA requisição (é o porteiro trabalhando).</li><li>O ... (rest) só se for perguntado: "pega todos os argumentos e põe numa lista".</li></ul>
-<h4>TEMPO</h4><p class="time">~6 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>COLOCANDO NA PORTA</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">Dois jeitos de usar</h2>
-    <div class="output" data-step="1" style="gap:1px;font-size:clamp(10px,1.45vw,18px);padding:10px 16px">
-      <span class="bar">▤ numa rota só · src/routes/evento.routes.ts</span>
-      <span>app.<span style="color:var(--c-func)">post</span>(<span style="color:var(--c-strq)">"/"</span>, { onRequest: <span style="color:var(--accent)">[verificarToken, verificarPerfil("admin", "analista")]</span> }, ...)</span>
-    </div>
-    <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.45vw,18px);padding:10px 16px">
-      <span class="bar">▤ no arquivo inteiro · src/routes/admin.routes.ts</span>
-      <span>app.<span style="color:var(--c-func)">addHook</span>(<span style="color:var(--c-strq)">"onRequest"</span>, verificarToken)</span>
-      <span>app.<span style="color:var(--c-func)">addHook</span>(<span style="color:var(--c-strq)">"onRequest"</span>, verificarPerfil(<span style="color:var(--c-strq)">"admin"</span>, <span style="color:var(--c-strq)">"analista"</span>))</span>
-      <span style="color:var(--green)">// vale pra TODAS as rotas deste arquivo: por isso o painel inteiro fica protegido</span>
-    </div>
-    <div class="panel" data-step="3" style="color:#e78a70;background:rgba(207,74,58,.1)"><span class="cap">A ORDEM IMPORTA</span><span style="color:var(--ink)">Primeiro a <b>portaria</b>, depois a <b>área VIP</b>. É o verificarToken que preenche o <code>request.user</code> que o verificarPerfil lê.</span></div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Mostrar onde os porteiros entram no código: rota por rota, ou no arquivo todo.</p>
-<h4>CONDUZA ASSIM</h4><ul><li>Regra de bolso: se TODAS as rotas do arquivo têm a mesma regra (como o /admin), use addHook. Se cada rota é diferente (como o /evento, que tem rotas públicas e rotas da prefeitura), use o onRequest na rota.</li><li>Lembre da aula de rotas: cada arquivo de rotas é um plugin, e o addHook vale só dentro dele.</li><li>Inverta a ordem ao vivo e mostre o erro: request.user ainda não existe.</li></ul>
-<h4>TEMPO</h4><p class="time">~5 min</p></div>
-  </section>
-
-  <section class="slide" style="gap:12px">
-    <div class="eyebrow"><span class="sq"></span>O QUE O PORTEIRO NÃO RESOLVE</div>
-    <h2 style="font-size:clamp(20px,3.6vw,42px)">Regras que precisam olhar o banco</h2>
-    <div class="sub" data-step="1" style="max-width:58ch">O porteiro só enxerga o token. "É o <b>seu</b> perfil?" e "seu cadastro está <b>aprovado</b>?" estão no banco: quem confere é a <b>rota</b>.</div>
-    <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.45vw,18px);padding:10px 16px">
-      <span class="bar">▤ src/routes/artista.routes.ts · PUT /artista/:id (o armário)</span>
-      <span><span style="color:var(--c-kw)">const</span> artista = <span style="color:var(--c-kw)">await</span> connection(<span style="color:var(--c-strq)">"artista"</span>).where({ artista_id: id }).first()</span>
-      <span>&nbsp;</span>
-      <span><span style="color:var(--c-kw)">const</span> ehDono = artista.usuario_id === <span style="color:var(--accent)">request.user.sub</span></span>
-      <span><span style="color:var(--c-kw)">const</span> ehGestao = PERFIS_GESTAO.includes(<span style="color:var(--accent)">request.user.perfil</span>)</span>
-      <span><span style="color:var(--c-kw)">if</span> (!ehDono &amp;&amp; !ehGestao) {</span>
-      <span>&nbsp;&nbsp;<span style="color:var(--c-kw)">return</span> reply.status(<span style="color:var(--blue)">403</span>).send({ message: <span style="color:var(--c-strq)">"Você só pode editar o seu próprio cadastro"</span> })</span>
-      <span>}</span>
-    </div>
-    <div class="rows" style="gap:6px">
-      <div class="row" data-step="3" style="font-size:clamp(14px,1.9vw,23px)"><span class="mk">▸</span><div>"Tenho interesse" faz igual: busca o artista do usuário e confere <code>status === "aprovado"</code></div></div>
-    </div>
-    <div class="pnote" hidden><h4>OBJETIVO</h4><p>Separar as duas coisas: o que o middleware resolve (quem é e qual perfil) e o que só a rota resolve (regras que dependem do registro no banco).</p>
-<h4>CONDUZA ASSIM</h4><ul><li>sub = o id de quem está logado. usuario_id = o dono daquele artista. Se forem iguais, é o dono.</li><li>A prefeitura (ehGestao) também pode editar qualquer um: por isso as duas condições.</li><li>Por que "artista aprovado" não virou middleware? Porque precisa consultar a tabela artista. Daria pra fazer um middleware que consulta o banco, mas pra um caso só, dentro da rota fica mais simples de ler.</li></ul>
-<h4>TEMPO</h4><p class="time">~5 min</p></div>
-  </section>
-
   <section class="slide" style="gap:8px">
     <div class="eyebrow"><span class="sq"></span>O MAPA DA AULA</div>
     <h2 style="font-size:clamp(20px,3.6vw,40px)">Tela → endpoint → quem pode</h2>
@@ -622,14 +949,14 @@ h2{font-size:clamp(24px,4.4vw,56px); line-height:1.1; font-weight:400; text-shad
       <div class="row" style="font-size:clamp(12px,1.6vw,19px)"><span class="vtag" style="background:var(--green);color:#08221d">visitante</span><div>Destaque, busca, filtros <b>GET /artista</b> · perfil <b>GET /artista/:slug</b> · <b>GET /mapa</b> · <b>GET /evento</b> · <b>POST /contato</b></div></div>
       <div class="row" style="font-size:clamp(12px,1.6vw,19px)"><span class="vtag" style="background:var(--c-kw)">logado</span><div>Cadastre-se <b>POST /artista</b> · meu cadastro <b>GET /artista/me</b></div></div>
       <div class="row" style="font-size:clamp(12px,1.6vw,19px)"><span class="vtag" style="background:var(--c-func);color:var(--c-func-t)">artista</span><div>Editar o próprio <b>PUT /artista/:id</b> · Tenho interesse <b>POST /evento/:id/interesse</b> <small>(aprovado)</small></div></div>
-      <div class="row" style="font-size:clamp(12px,1.6vw,19px)"><span class="vtag" style="background:var(--c-op)">prefeitura</span><div>Painel <b>/admin/...</b> · Aprovar <b>PATCH /admin/artistas/:id/status</b> · criar eventos <b>POST /evento</b> · mensagens <b>GET /contato</b></div></div>
+      <div class="row" style="font-size:clamp(12px,1.6vw,19px)"><span class="vtag" style="background:var(--c-op)">admin</span><div>Cadastrar categoria <b>POST /categoria</b> · painel <b>/admin/...</b> · Aprovar <b>PATCH /admin/artistas/:id/status</b> · criar eventos <b>POST /evento</b> · mensagens <b>GET /contato</b></div></div>
     </div>
     <div class="output" data-step="2" style="gap:1px;font-size:clamp(10px,1.4vw,17px);padding:9px 15px">
       <span class="bar">▤ e o porteiro de cada um</span>
       <span><span style="color:var(--green)">visitante</span>&nbsp;&nbsp;→ nenhum</span>
       <span><span style="color:var(--blue)">logado</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ verificarToken</span>
       <span><span style="color:var(--accent)">artista</span>&nbsp;&nbsp;&nbsp;&nbsp;→ verificarToken + conferência na rota (dono / aprovado)</span>
-      <span><span style="color:var(--c-op)">prefeitura</span> → verificarToken + verificarPerfil("admin", "analista")</span>
+      <span><span style="color:var(--c-op)">admin</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ verificarToken + verificarAdmin</span>
     </div>
     <div class="pnote" hidden><h4>OBJETIVO</h4><p>Resumo da aula numa tela só: cada tela, o endpoint e o porteiro.</p>
 <h4>CONDUZA ASSIM</h4><ul><li>Bom slide pra tirar foto. Peça pra turma conferir no código se cada rota tem mesmo o porteiro listado.</li></ul>
@@ -642,8 +969,8 @@ h2{font-size:clamp(24px,4.4vw,56px); line-height:1.1; font-weight:400; text-shad
     <div class="rows" style="gap:12px">
       <div class="row" data-step="1" style="font-size:clamp(14px,2vw,24px)"><span class="num">1</span><div>O visitante clica em <b>"Dança"</b> no Mapa Cultural.</div></div>
       <div class="row" data-step="2" style="font-size:clamp(13px,1.8vw,21px);padding-left:2.4em;color:var(--green)"><div>GET /mapa?categoria=Dança · nenhum porteiro</div></div>
-      <div class="row" data-step="3" style="font-size:clamp(14px,2vw,24px)"><span class="num">2</span><div>A prefeitura clica em <b>"Recusar"</b> num cadastro.</div></div>
-      <div class="row" data-step="4" style="font-size:clamp(13px,1.8vw,21px);padding-left:2.4em;color:var(--green)"><div>PATCH /admin/artistas/:id/status com motivo · token + perfil</div></div>
+      <div class="row" data-step="3" style="font-size:clamp(14px,2vw,24px)"><span class="num">2</span><div>Um artista logado tenta cadastrar a categoria <b>"Circo"</b>.</div></div>
+      <div class="row" data-step="4" style="font-size:clamp(13px,1.8vw,21px);padding-left:2.4em;color:var(--green)"><div>POST /categoria · passa no verificarToken, o verificarAdmin responde 403</div></div>
       <div class="row" data-step="5" style="font-size:clamp(14px,2vw,24px)"><span class="num">3</span><div>Um artista <b>pendente</b> clica em <b>"Tenho interesse"</b>.</div></div>
       <div class="row" data-step="6" style="font-size:clamp(13px,1.8vw,21px);padding-left:2.4em;color:var(--green)"><div>POST /evento/:id/interesse · passa no token, mas a rota responde 403</div></div>
     </div>

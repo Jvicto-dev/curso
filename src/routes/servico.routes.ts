@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify"
 import { randomUUID } from "node:crypto"
 import { connection } from "../config/database.js"
 import { verificarToken } from "../middlewares/verificar-token.js"
-import { verificarPerfil } from "../middlewares/verificar-perfil.js"
+import { verificarAdmin } from "../middlewares/verificar-admin.js"
 
 // Tipos de serviço: Shows, Oficinas, Exposições... (filtro "Tipo de serviço" do site)
 
@@ -14,9 +14,6 @@ type ServicoParams = {
     id: string
 }
 
-// Só a prefeitura cria, edita e apaga serviços
-const somenteGestao = { onRequest: [verificarToken, verificarPerfil("admin", "analista")] }
-
 export async function servicoRoutes(app: FastifyInstance) {
     // GET /servico -> lista todos (público: o filtro do site usa)
     app.get("/", async () => {
@@ -24,7 +21,7 @@ export async function servicoRoutes(app: FastifyInstance) {
     })
 
     // POST /servico -> cria um serviço
-    app.post("/", somenteGestao, async (request, reply) => {
+    app.post("/", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { nome } = request.body as ServicoBody
 
         if (!nome) {
@@ -43,7 +40,7 @@ export async function servicoRoutes(app: FastifyInstance) {
     })
 
     // PUT /servico/:id -> troca o nome
-    app.put("/:id", somenteGestao, async (request, reply) => {
+    app.put("/:id", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as ServicoParams
         const { nome } = request.body as ServicoBody
 
@@ -61,7 +58,7 @@ export async function servicoRoutes(app: FastifyInstance) {
     })
 
     // DELETE /servico/:id -> remove (e tira dos artistas que tinham esse serviço)
-    app.delete("/:id", somenteGestao, async (request, reply) => {
+    app.delete("/:id", { onRequest: [verificarToken, verificarAdmin] }, async (request, reply) => {
         const { id } = request.params as ServicoParams
 
         const deleted = await connection("servico").where({ servico_id: id }).delete()

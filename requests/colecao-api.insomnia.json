@@ -1,7 +1,7 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2026-11-24T20:10:58.186Z",
+  "__export_date": "2026-11-30T20:51:08.082Z",
   "__export_source": "testador-de-api",
   "resources": [
     {
@@ -9,10 +9,10 @@
       "_type": "workspace",
       "parentId": null,
       "name": "API do curso",
-      "description": "",
+      "description": "Coleção com todas as rotas da API do curso (Arte Piracicaba).\n\nComo usar:\n1. Rode o servidor (npm run dev) e o seed (npm run knex -- seed:run).\n2. Em Manage Environments, troque adminSenha pela senha que o seed mostrou no terminal.\n3. Rode as pastas na ordem. As requisições pegam ids e tokens da resposta de outras;\n   se a outra ainda não rodou, rode ela primeiro.\n4. Os DELETE de cada pasta apagam o que foi criado: deixe pra rodar no fim.",
       "scope": "collection",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "env_qui7lkqqnex",
@@ -20,11 +20,20 @@
       "parentId": "wrk_2gqqx5pqnex",
       "name": "Base Environment",
       "data": {
-        "baseUrl": "http://localhost:3333"
+        "baseUrl": "http://localhost:3333",
+        "adminEmail": "admin@prefeitura.exemplo",
+        "adminSenha": "COLE-AQUI-A-SENHA-DO-SEED"
       },
       "created": 1795551058185,
-      "modified": 1795551058185,
-      "metaSortKey": 0
+      "modified": 1796071868082,
+      "metaSortKey": 0,
+      "dataPropertyOrder": {
+        "&": [
+          "baseUrl",
+          "adminEmail",
+          "adminSenha"
+        ]
+      }
     },
     {
       "_id": "env_5cur0a4qnex",
@@ -32,24 +41,33 @@
       "parentId": "env_qui7lkqqnex",
       "name": "Local",
       "data": {
-        "baseUrl": "http://localhost:3333"
+        "baseUrl": "http://localhost:3333",
+        "adminEmail": "admin@prefeitura.exemplo",
+        "adminSenha": "COLE-AQUI-A-SENHA-DO-SEED"
       },
       "isPrivate": false,
       "created": 1795551058185,
-      "modified": 1795551058185,
-      "metaSortKey": 1
+      "modified": 1796071868082,
+      "metaSortKey": 1,
+      "dataPropertyOrder": {
+        "&": [
+          "baseUrl",
+          "adminEmail",
+          "adminSenha"
+        ]
+      }
     },
     {
       "_id": "fld_kjsiy9gqnex",
       "_type": "request_group",
       "parentId": "wrk_2gqqx5pqnex",
       "name": "1. Usuário",
-      "description": "",
+      "description": "CRUD de usuário. A lista pede token: rode o Login (pasta 2) antes.",
       "environment": {},
       "environmentPropertyOrder": null,
       "metaSortKey": 100,
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_w1c3564qnex",
@@ -80,20 +98,24 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_usb06bjqnex",
       "_type": "request",
       "parentId": "fld_kjsiy9gqnex",
       "name": "Lista usuários",
-      "description": "",
+      "description": "Pede token (rode o Login da pasta 2).",
       "method": "GET",
       "url": "{{ _.baseUrl }}/usuario",
       "body": {},
       "headers": [],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_m9v81z0qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
       "metaSortKey": 300,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -103,7 +125,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_00a5uv3qnex",
@@ -126,7 +148,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_um5w2e5qnex",
@@ -157,14 +179,14 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_eo1ilcsqnex",
       "_type": "request",
       "parentId": "fld_kjsiy9gqnex",
       "name": "Remove usuário",
-      "description": "",
+      "description": "Rode por último: depois disso o Login do pedro para de funcionar.",
       "method": "DELETE",
       "url": "{{ _.baseUrl }}/usuario/{% response 'body', 'req_w1c3564qnex', '$.usuario_id', 'never', 60 %}",
       "body": {},
@@ -180,19 +202,19 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "fld_91mi5wxqnex",
       "_type": "request_group",
       "parentId": "wrk_2gqqx5pqnex",
       "name": "2. Login (JWT)",
-      "description": "",
+      "description": "Login devolve um token. As rotas protegidas usam esse token no Authorization: Bearer.",
       "environment": {},
       "environmentPropertyOrder": null,
       "metaSortKey": 700,
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_m9v81z0qnex",
@@ -223,7 +245,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_b9xev8jqnex",
@@ -250,31 +272,19 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
-      "_id": "fld_1o2urv2qnex",
-      "_type": "request_group",
-      "parentId": "wrk_2gqqx5pqnex",
-      "name": "3. Categoria",
-      "description": "",
-      "environment": {},
-      "environmentPropertyOrder": null,
-      "metaSortKey": 1000,
-      "created": 1795551058185,
-      "modified": 1795551058185
-    },
-    {
-      "_id": "req_7uhbzuiqnex",
+      "_id": "req_s96wg8lp9qnex",
       "_type": "request",
-      "parentId": "fld_1o2urv2qnex",
-      "name": "Cria categoria",
-      "description": "",
+      "parentId": "fld_91mi5wxqnex",
+      "name": "Login do admin (seed)",
+      "description": "Usa adminEmail e adminSenha do ambiente. O usuário admin é criado pelo seed. Usado pelas pastas de serviço, evento, contato e painel.",
       "method": "POST",
-      "url": "{{ _.baseUrl }}/categoria",
+      "url": "{{ _.baseUrl }}/auth/login",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"nome\": \"Música\"\n}"
+        "text": "{\n  \"email\": \"{{ _.adminEmail }}\",\n  \"password\": \"{{ _.adminSenha }}\"\n}"
       },
       "headers": [
         {
@@ -284,6 +294,33 @@
       ],
       "parameters": [],
       "authentication": {},
+      "metaSortKey": 1000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_drtlium28qnex",
+      "_type": "request",
+      "parentId": "fld_91mi5wxqnex",
+      "name": "Meus dados (admin)",
+      "description": "Repare no perfil: admin.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/auth/me",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
       "metaSortKey": 1100,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -292,44 +329,45 @@
       "settingEncodeUrl": true,
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
-      "created": 1795551058185,
-      "modified": 1795551058185
+      "created": 1796071868082,
+      "modified": 1796071868082
     },
     {
-      "_id": "req_7petwqmqnex",
-      "_type": "request",
-      "parentId": "fld_1o2urv2qnex",
-      "name": "Lista categorias",
-      "description": "",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/categoria",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
+      "_id": "fld_1o2urv2qnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "name": "3. Categoria",
+      "description": "A lista pede token (rode o Login da pasta 2). Criar, editar e apagar: só admin (rode o Login do admin da pasta 2).",
+      "environment": {},
+      "environmentPropertyOrder": null,
       "metaSortKey": 1200,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
-      "_id": "req_2dgv58sqnex",
+      "_id": "req_7uhbzuiqnex",
       "_type": "request",
       "parentId": "fld_1o2urv2qnex",
-      "name": "Busca categoria pelo id",
-      "description": "",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/categoria/{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}",
-      "body": {},
-      "headers": [],
+      "name": "Cria categoria",
+      "description": "Só admin: usa o token do Login do admin (pasta 2).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/categoria",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Circo\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
       "metaSortKey": 1300,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -339,19 +377,19 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
-      "_id": "req_tlml8yjqnex",
+      "_id": "req_yt8cvje2tqnex",
       "_type": "request",
       "parentId": "fld_1o2urv2qnex",
-      "name": "Atualiza categoria",
-      "description": "",
-      "method": "PUT",
-      "url": "{{ _.baseUrl }}/categoria/{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}",
+      "name": "Cria categoria SEM token (dá 401)",
+      "description": "Porteiro 1 (verificarToken) barra: não tem token.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/categoria",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"nome\": \"Música e Som\"\n}"
+        "text": "{\n  \"nome\": \"Teste\"\n}"
       },
       "headers": [
         {
@@ -369,21 +407,33 @@
       "settingEncodeUrl": true,
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
-      "created": 1795551058185,
-      "modified": 1795551058185
+      "created": 1796071868082,
+      "modified": 1796071868082
     },
     {
-      "_id": "req_hmt69qdqnex",
+      "_id": "req_q15blrw0cqnex",
       "_type": "request",
       "parentId": "fld_1o2urv2qnex",
-      "name": "Remove categoria",
-      "description": "",
-      "method": "DELETE",
-      "url": "{{ _.baseUrl }}/categoria/{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}",
-      "body": {},
-      "headers": [],
+      "name": "Cria categoria com token de usuário comum (dá 403)",
+      "description": "Porteiro 2 (verificarAdmin) barra: tem token, mas o perfil é \"artista\".",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/categoria",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Teste\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
       "parameters": [],
-      "authentication": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_m9v81z0qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
       "metaSortKey": 1500,
       "isPrivate": false,
       "settingStoreCookies": true,
@@ -392,39 +442,46 @@
       "settingEncodeUrl": true,
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
-      "created": 1795551058185,
-      "modified": 1795551058185
+      "created": 1796071868082,
+      "modified": 1796071868082
     },
     {
-      "_id": "fld_ehz9qyjqnex",
-      "_type": "request_group",
-      "parentId": "wrk_2gqqx5pqnex",
-      "name": "4. Subcategoria (rode antes o 'Cria categoria')",
-      "description": "",
-      "environment": {},
-      "environmentPropertyOrder": null,
-      "metaSortKey": 1600,
-      "created": 1795551058185,
-      "modified": 1795551058185
-    },
-    {
-      "_id": "req_shtctrhqnex",
+      "_id": "req_7petwqmqnex",
       "_type": "request",
-      "parentId": "fld_ehz9qyjqnex",
-      "name": "Cria subcategoria",
-      "description": "",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/subcategoria",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"categoria_id\": \"{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}\",\n  \"nome\": \"Samba\"\n}"
+      "parentId": "fld_1o2urv2qnex",
+      "name": "Lista categorias",
+      "description": "Pede token (rode o Login da pasta 2).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/categoria",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_m9v81z0qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
       },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
+      "metaSortKey": 1600,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1795551058185,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_2dgv58sqnex",
+      "_type": "request",
+      "parentId": "fld_1o2urv2qnex",
+      "name": "Busca categoria pelo id",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/categoria/{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
       "parameters": [],
       "authentication": {},
       "metaSortKey": 1700,
@@ -436,7 +493,112 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_tlml8yjqnex",
+      "_type": "request",
+      "parentId": "fld_1o2urv2qnex",
+      "name": "Atualiza categoria",
+      "description": "Só admin.",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/categoria/{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Circo e Malabares\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 1800,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1795551058185,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_hmt69qdqnex",
+      "_type": "request",
+      "parentId": "fld_1o2urv2qnex",
+      "name": "Remove categoria",
+      "description": "Só admin. Apaga junto as subcategorias dela.",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/categoria/{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 1900,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1795551058185,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_ehz9qyjqnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "name": "4. Subcategoria (rode antes o 'Cria categoria')",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 2000,
+      "created": 1795551058185,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_shtctrhqnex",
+      "_type": "request",
+      "parentId": "fld_ehz9qyjqnex",
+      "name": "Cria subcategoria",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/subcategoria",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"categoria_id\": \"{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}\",\n  \"nome\": \"Palhaçaria\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2100,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1795551058185,
+      "modified": 1796071868082
     },
     {
       "_id": "req_4ukdohzqnex",
@@ -450,7 +612,7 @@
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 1800,
+      "metaSortKey": 2200,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -459,7 +621,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_6x3jvusqnex",
@@ -473,7 +635,7 @@
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 1900,
+      "metaSortKey": 2300,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -482,7 +644,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_fbt2aioqnex",
@@ -494,7 +656,7 @@
       "url": "{{ _.baseUrl }}/subcategoria/{% response 'body', 'req_shtctrhqnex', '$.subcategoria_id', 'never', 60 %}",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"categoria_id\": \"{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}\",\n  \"nome\": \"Samba de roda\"\n}"
+        "text": "{\n  \"categoria_id\": \"{% response 'body', 'req_7uhbzuiqnex', '$.categoria_id', 'never', 60 %}\",\n  \"nome\": \"Palhaçaria e Clown\"\n}"
       },
       "headers": [
         {
@@ -504,7 +666,7 @@
       ],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 2000,
+      "metaSortKey": 2400,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -513,7 +675,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_ar489vqqnex",
@@ -527,7 +689,7 @@
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 2100,
+      "metaSortKey": 2500,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -536,7 +698,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "fld_p1auz0mqnex",
@@ -546,9 +708,9 @@
       "description": "",
       "environment": {},
       "environmentPropertyOrder": null,
-      "metaSortKey": 2200,
+      "metaSortKey": 2600,
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_pg32q5bqnex",
@@ -560,7 +722,7 @@
       "url": "{{ _.baseUrl }}/bairro",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"nome\": \"Centro\",\n  \"latitude\": -3.7319,\n  \"longitude\": -38.5267\n}"
+        "text": "{\n  \"nome\": \"Jardim Europa\",\n  \"latitude\": -22.7186,\n  \"longitude\": -47.6390\n}"
       },
       "headers": [
         {
@@ -570,7 +732,7 @@
       ],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 2300,
+      "metaSortKey": 2700,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -579,7 +741,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_sj6u8czqnex",
@@ -593,7 +755,7 @@
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 2400,
+      "metaSortKey": 2800,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -602,7 +764,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_7fo84g5qnex",
@@ -616,7 +778,7 @@
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 2500,
+      "metaSortKey": 2900,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -625,7 +787,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_34n38dmqnex",
@@ -637,7 +799,7 @@
       "url": "{{ _.baseUrl }}/bairro/{% response 'body', 'req_pg32q5bqnex', '$.bairro_id', 'never', 60 %}",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"nome\": \"Centro Histórico\",\n  \"latitude\": -3.7319,\n  \"longitude\": -38.5267\n}"
+        "text": "{\n  \"nome\": \"Jardim Europa Novo\",\n  \"latitude\": -22.7186,\n  \"longitude\": -47.6390\n}"
       },
       "headers": [
         {
@@ -645,95 +807,6 @@
           "value": "application/json"
         }
       ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 2600,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global",
-      "created": 1795551058185,
-      "modified": 1795551058185
-    },
-    {
-      "_id": "req_x629cp3qnex",
-      "_type": "request",
-      "parentId": "fld_p1auz0mqnex",
-      "name": "Remove bairro",
-      "description": "",
-      "method": "DELETE",
-      "url": "{{ _.baseUrl }}/bairro/{% response 'body', 'req_pg32q5bqnex', '$.bairro_id', 'never', 60 %}",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 2700,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global",
-      "created": 1795551058185,
-      "modified": 1795551058185
-    },
-    {
-      "_id": "fld_p8sk2inqnex",
-      "_type": "request_group",
-      "parentId": "wrk_2gqqx5pqnex",
-      "name": "6. Espaço cultural (rode antes o 'Cria bairro')",
-      "description": "",
-      "environment": {},
-      "environmentPropertyOrder": null,
-      "metaSortKey": 2800,
-      "created": 1795551058185,
-      "modified": 1795551058185
-    },
-    {
-      "_id": "req_x06ycspqnex",
-      "_type": "request",
-      "parentId": "fld_p8sk2inqnex",
-      "name": "Cria espaço cultural",
-      "description": "",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/espaco-cultural",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"bairro_id\": \"{% response 'body', 'req_pg32q5bqnex', '$.bairro_id', 'never', 60 %}\",\n  \"nome\": \"Teatro Municipal\",\n  \"natureza\": \"público\",\n  \"tipo_espaco\": \"teatro\",\n  \"endereco\": \"Rua das Flores, 100\",\n  \"latitude\": -3.7301,\n  \"longitude\": -38.5212,\n  \"capacidade\": 500\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 2900,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestBody": false,
-      "settingEncodeUrl": true,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global",
-      "created": 1795551058185,
-      "modified": 1795551058185
-    },
-    {
-      "_id": "req_73xizi5qnex",
-      "_type": "request",
-      "parentId": "fld_p8sk2inqnex",
-      "name": "Lista espaços culturais",
-      "description": "",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/espaco-cultural",
-      "body": {},
-      "headers": [],
       "parameters": [],
       "authentication": {},
       "metaSortKey": 3000,
@@ -745,16 +818,16 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
-      "_id": "req_5tgcr50qnex",
+      "_id": "req_x629cp3qnex",
       "_type": "request",
-      "parentId": "fld_p8sk2inqnex",
-      "name": "Busca espaço cultural pelo id",
-      "description": "",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/espaco-cultural/{% response 'body', 'req_x06ycspqnex', '$.espaco_id', 'never', 60 %}",
+      "parentId": "fld_p1auz0mqnex",
+      "name": "Remove bairro",
+      "description": "Dá 409 se ainda tiver espaço cultural ou artista nesse bairro.",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/bairro/{% response 'body', 'req_pg32q5bqnex', '$.bairro_id', 'never', 60 %}",
       "body": {},
       "headers": [],
       "parameters": [],
@@ -768,7 +841,96 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_p8sk2inqnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "name": "6. Espaço cultural (rode antes o 'Cria bairro')",
+      "description": "",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 3200,
+      "created": 1795551058185,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_x06ycspqnex",
+      "_type": "request",
+      "parentId": "fld_p8sk2inqnex",
+      "name": "Cria espaço cultural",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/espaco-cultural",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"bairro_id\": \"{% response 'body', 'req_pg32q5bqnex', '$.bairro_id', 'never', 60 %}\",\n  \"nome\": \"Teatro Municipal\",\n  \"natureza\": \"público\",\n  \"tipo_espaco\": \"teatro\",\n  \"endereco\": \"Rua das Flores, 100\",\n  \"latitude\": -22.7190,\n  \"longitude\": -47.6385,\n  \"capacidade\": 500\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3300,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1795551058185,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_73xizi5qnex",
+      "_type": "request",
+      "parentId": "fld_p8sk2inqnex",
+      "name": "Lista espaços culturais",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/espaco-cultural",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3400,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1795551058185,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_5tgcr50qnex",
+      "_type": "request",
+      "parentId": "fld_p8sk2inqnex",
+      "name": "Busca espaço cultural pelo id",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/espaco-cultural/{% response 'body', 'req_x06ycspqnex', '$.espaco_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3500,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1795551058185,
+      "modified": 1796071868082
     },
     {
       "_id": "req_tadqz8vqnex",
@@ -780,7 +942,7 @@
       "url": "{{ _.baseUrl }}/espaco-cultural/{% response 'body', 'req_x06ycspqnex', '$.espaco_id', 'never', 60 %}",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"bairro_id\": \"{% response 'body', 'req_pg32q5bqnex', '$.bairro_id', 'never', 60 %}\",\n  \"nome\": \"Teatro Municipal\",\n  \"natureza\": \"público\",\n  \"tipo_espaco\": \"teatro\",\n  \"endereco\": \"Rua das Flores, 100\",\n  \"latitude\": -3.7301,\n  \"longitude\": -38.5212,\n  \"capacidade\": 650\n}"
+        "text": "{\n  \"bairro_id\": \"{% response 'body', 'req_pg32q5bqnex', '$.bairro_id', 'never', 60 %}\",\n  \"nome\": \"Teatro Municipal\",\n  \"natureza\": \"público\",\n  \"tipo_espaco\": \"teatro\",\n  \"endereco\": \"Rua das Flores, 100\",\n  \"latitude\": -22.7190,\n  \"longitude\": -47.6385,\n  \"capacidade\": 650\n}"
       },
       "headers": [
         {
@@ -790,7 +952,7 @@
       ],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 3200,
+      "metaSortKey": 3600,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -799,7 +961,7 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
     },
     {
       "_id": "req_lxbe8ruqnex",
@@ -813,7 +975,7 @@
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 3300,
+      "metaSortKey": 3700,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
@@ -822,7 +984,1300 @@
       "settingRebuildPath": true,
       "settingFollowRedirects": "global",
       "created": 1795551058185,
-      "modified": 1795551058185
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_ksb21m7gmqnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "created": 1796071868082,
+      "name": "7. Serviço",
+      "description": "Lista é pública (filtro \"Tipo de serviço\"). Criar, editar e apagar: só admin (rode o 'Login do admin' na pasta 2).",
+      "metaSortKey": 3800,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_3gamdsbblqnex",
+      "_type": "request",
+      "parentId": "fld_ksb21m7gmqnex",
+      "name": "Cria serviço (admin)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/servico",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Aulas particulares\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 3900,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_0tp3tdnx1qnex",
+      "_type": "request",
+      "parentId": "fld_ksb21m7gmqnex",
+      "name": "Lista serviços (público)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/servico",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_mp1c372crqnex",
+      "_type": "request",
+      "parentId": "fld_ksb21m7gmqnex",
+      "name": "Atualiza serviço (admin)",
+      "description": "",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/servico/{% response 'body', 'req_3gamdsbblqnex', '$.servico_id', 'never', 60 %}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Aulas e mentorias\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 4100,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_bat5igczyqnex",
+      "_type": "request",
+      "parentId": "fld_ksb21m7gmqnex",
+      "name": "Cria serviço SEM token (dá 401)",
+      "description": "Mostra o porteiro verificarToken barrando.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/servico",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Teste\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4200,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_7tlabxrn4qnex",
+      "_type": "request",
+      "parentId": "fld_ksb21m7gmqnex",
+      "name": "Cria serviço com token de usuário comum (dá 403)",
+      "description": "Mostra o porteiro verificarAdmin barrando: tem token, mas o perfil não é admin.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/servico",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Teste\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_m9v81z0qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 4300,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_sbvsguxmuqnex",
+      "_type": "request",
+      "parentId": "fld_ksb21m7gmqnex",
+      "name": "Remove serviço (admin)",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/servico/{% response 'body', 'req_3gamdsbblqnex', '$.servico_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 4400,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_hp0k4p965qnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "created": 1796071868082,
+      "name": "8. Artista",
+      "description": "Páginas Cadastre-se, Encontrar Artistas, Talentos em destaque e Perfil. Rode as PREPARAÇÕES primeiro (precisa do seed rodado).",
+      "metaSortKey": 4500,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_y2o6vlskvqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "PREPARAÇÃO 1 - cria a usuária marina",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/usuario",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"marina\",\n  \"email\": \"marina@email.com\",\n  \"password\": \"9999\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4600,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_6n314dnhtqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "PREPARAÇÃO 2 - login da marina",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"marina@email.com\",\n  \"password\": \"9999\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4700,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_5xanecb67qnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "PREPARAÇÃO 3 - lista categorias",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/categoria",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_6n314dnhtqnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 4800,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_8gzjjrv1dqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "PREPARAÇÃO 4 - lista bairros",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/bairro",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4900,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_zmz8etaj0qnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "PREPARAÇÃO 5 - lista serviços",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/servico",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_qp319x1u8qnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Cadastra artista (nasce pendente)",
+      "description": "Usa o primeiro item das listas de categoria, bairro e serviço (PREPARAÇÕES 3, 4 e 5).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/artista",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome_artistico\": \"Marina Sol\",\n  \"nome_civil\": \"Marina Souza\",\n  \"cpf_cnpj\": \"000.000.000-00\",\n  \"categoria_id\": \"{% response 'body', 'req_5xanecb67qnex', '$[0].categoria_id', 'never', 60 %}\",\n  \"bairro_id\": \"{% response 'body', 'req_8gzjjrv1dqnex', '$[0].bairro_id', 'never', 60 %}\",\n  \"telefone\": \"(19) 90000-0001\",\n  \"telefone_publico\": false,\n  \"resumo\": \"Cantora e violonista de MPB e samba.\",\n  \"disponibilidade\": \"finais de semana, noites\",\n  \"portfolio_url\": \"https://exemplo.com/portfolio\",\n  \"video_url\": \"https://exemplo.com/video\",\n  \"servico_ids\": [\n    \"{% response 'body', 'req_zmz8etaj0qnex', '$[0].servico_id', 'never', 60 %}\"\n  ],\n  \"redes_sociais\": [\n    {\n      \"plataforma\": \"instagram\",\n      \"url\": \"https://instagram.com/marinasol\"\n    }\n  ],\n  \"imagens\": [\n    {\n      \"url\": \"https://exemplo.com/foto1.jpg\",\n      \"legenda\": \"Show no Engenho\"\n    }\n  ],\n  \"aceite_lgpd\": true,\n  \"declaracao_veracidade\": true\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_6n314dnhtqnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 5100,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_wcq4qdw6aqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Meu cadastro (com dados internos)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/artista/me",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_6n314dnhtqnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 5200,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_iav4e2j29qnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Talentos em destaque (?limite=4)",
+      "description": "Só artistas APROVADOS aparecem nas rotas públicas. Aprove a marina na pasta 9.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/artista?limite=4",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5300,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_sfzkc1q82qnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Encontrar artistas (todos aprovados)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/artista",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5400,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_8kga5vm4cqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Encontrar artistas com filtros",
+      "description": "Filtros opcionais: categoria (id ou nome), bairro (id), servico (id ou nome), busca, limite.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/artista?categoria=Música&busca=mar",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5500,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_t790pgsycqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Perfil público pelo slug",
+      "description": "Dá 404 enquanto o cadastro estiver pendente.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/artista/{% response 'body', 'req_qp319x1u8qnex', '$.slug', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5600,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_oukky8illqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Atualiza meu cadastro",
+      "description": "",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/artista/{% response 'body', 'req_qp319x1u8qnex', '$.artista_id', 'never', 60 %}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"resumo\": \"Cantora, violonista e compositora.\",\n  \"telefone_publico\": true\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_6n314dnhtqnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 5700,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_4i5riy7yrqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Atualiza cadastro com token de outro usuário (dá 403)",
+      "description": "Tem token, mas não é o dono nem da prefeitura: a rota confere e barra.",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/artista/{% response 'body', 'req_qp319x1u8qnex', '$.artista_id', 'never', 60 %}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"resumo\": \"Tentando mexer no cadastro dos outros\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_m9v81z0qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 5800,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_hriaxii8sqnex",
+      "_type": "request",
+      "parentId": "fld_hp0k4p965qnex",
+      "name": "Remove meu cadastro",
+      "description": "Rode por último.",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/artista/{% response 'body', 'req_qp319x1u8qnex', '$.artista_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_6n314dnhtqnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 5900,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_lwsibm0sxqnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "created": 1796071868082,
+      "name": "9. Painel da prefeitura (/admin)",
+      "description": "Todas as rotas pedem token de admin (addHook no arquivo). Rode o 'Login do admin' na pasta 2.",
+      "metaSortKey": 6000,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_caoiy36kbqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Dashboard",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/admin/dashboard",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6100,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_urthpx7l6qnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Cadastros pendentes",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/admin/artistas?status=pendente",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6200,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_jn2k5e9zuqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Todos os artistas (qualquer status)",
+      "description": "Filtros: status, categoria, bairro, busca.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/admin/artistas",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6300,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_gd8tad4cgqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Visualizar perfil completo + histórico",
+      "description": "Usa o artista cadastrado na pasta 8.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/admin/artistas/{% response 'body', 'req_qp319x1u8qnex', '$.artista_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6400,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_axzfdpo8hqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Recusar (motivo obrigatório)",
+      "description": "",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/admin/artistas/{% response 'body', 'req_qp319x1u8qnex', '$.artista_id', 'never', 60 %}/status",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"reprovado\",\n  \"motivo\": \"Faltou o link do portfólio\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6500,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_sn8zwxj7iqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Aprovar",
+      "description": "Depois disso a marina aparece nas rotas públicas e pode demonstrar interesse em eventos.",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/admin/artistas/{% response 'body', 'req_qp319x1u8qnex', '$.artista_id', 'never', 60 %}/status",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"aprovado\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6600,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_sice9wuikqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Categorias com total de artistas",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/admin/categorias",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6700,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_quq7mfrffqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Eventos com total de interessados",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/admin/eventos",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6800,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_db3b917mlqnex",
+      "_type": "request",
+      "parentId": "fld_lwsibm0sxqnex",
+      "name": "Dashboard com token de usuário comum (dá 403)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/admin/dashboard",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_m9v81z0qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 6900,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_sbpb4fdcdqnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "created": 1796071868082,
+      "name": "10. Evento",
+      "description": "Criar, editar e apagar: admin. \"Tenho interesse\": artista APROVADO (aprove a marina na pasta 9).",
+      "metaSortKey": 7000,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_n04ya9svqqnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Cria evento (nasce rascunho)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/evento",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Festival Cultural da Rua do Porto\",\n  \"tipo\": \"chamamento\",\n  \"descricao\": \"Oportunidade para músicos e grupos locais se apresentarem à beira do rio.\",\n  \"requisitos\": [\n    \"Ter perfil aprovado na plataforma\",\n    \"Residir ou atuar em Piracicaba\",\n    \"Disponibilidade na data do evento\"\n  ],\n  \"local\": \"Rua do Porto\",\n  \"data_evento\": \"2026-12-15\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 7100,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_bz8894mcfqnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Publica o evento",
+      "description": "Só os publicados aparecem no site.",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/evento/{% response 'body', 'req_n04ya9svqqnex', '$.evento_id', 'never', 60 %}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"publicado\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 7200,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_iwbixiit0qnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Lista eventos (público)",
+      "description": "Filtros opcionais: ?categoria=Música&tipo=chamamento",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/evento",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 7300,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_ey6i84o0rqnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Detalhe pelo slug",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/evento/{% response 'body', 'req_n04ya9svqqnex', '$.slug', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 7400,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_zf9a7n7u1qnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Tenho interesse (artista aprovado)",
+      "description": "Usa o login da marina (pasta 8). Rodar de novo dá 409.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/evento/{% response 'body', 'req_n04ya9svqqnex', '$.evento_id', 'never', 60 %}/interesse",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"mensagem\": \"Tenho banda completa e som próprio.\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_6n314dnhtqnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 7500,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_zqxg0w339qnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Interessados (prefeitura)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/evento/{% response 'body', 'req_n04ya9svqqnex', '$.evento_id', 'never', 60 %}/interesses",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 7600,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_mlwr14kxxqnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Desistir do interesse",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/evento/{% response 'body', 'req_n04ya9svqqnex', '$.evento_id', 'never', 60 %}/interesse",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_6n314dnhtqnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 7700,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_re3vff43oqnex",
+      "_type": "request",
+      "parentId": "fld_sbpb4fdcdqnex",
+      "name": "Remove evento",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/evento/{% response 'body', 'req_n04ya9svqqnex', '$.evento_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 7800,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_gd5ye3nrfqnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "created": 1796071868082,
+      "name": "11. Mapa cultural",
+      "description": "Público: bairros com os artistas aprovados de cada um.",
+      "metaSortKey": 7900,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_c9jbtvyceqnex",
+      "_type": "request",
+      "parentId": "fld_gd5ye3nrfqnex",
+      "name": "Mapa",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/mapa",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 8000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_9uy0oiur9qnex",
+      "_type": "request",
+      "parentId": "fld_gd5ye3nrfqnex",
+      "name": "Mapa filtrado por categoria",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/mapa?categoria=Música",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 8100,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "fld_9n88rozzfqnex",
+      "_type": "request_group",
+      "parentId": "wrk_2gqqx5pqnex",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "created": 1796071868082,
+      "name": "12. Contato",
+      "description": "Enviar é público. Ler, marcar como lida e apagar: admin.",
+      "metaSortKey": 8200,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_tedyljtjdqnex",
+      "_type": "request",
+      "parentId": "fld_9n88rozzfqnex",
+      "name": "Envia mensagem (público)",
+      "description": "tipo: artista, empresa, poder_publico ou outro.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/contato",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Ana\",\n  \"email\": \"ana@empresa.com\",\n  \"tipo\": \"empresa\",\n  \"mensagem\": \"Quero contratar artistas para um evento.\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 8300,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_b7hs0l4xsqnex",
+      "_type": "request",
+      "parentId": "fld_9n88rozzfqnex",
+      "name": "Mensagens não lidas (admin)",
+      "description": "?lida=true só as lidas; sem o filtro, todas.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/contato?lida=false",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 8400,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_pc2b5zl55qnex",
+      "_type": "request",
+      "parentId": "fld_9n88rozzfqnex",
+      "name": "Marca como lida (admin)",
+      "description": "",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/contato/{% response 'body', 'req_tedyljtjdqnex', '$.mensagem_id', 'never', 60 %}/lida",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 8500,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
+    },
+    {
+      "_id": "req_7rmw85d1cqnex",
+      "_type": "request",
+      "parentId": "fld_9n88rozzfqnex",
+      "name": "Remove mensagem (admin)",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/contato/{% response 'body', 'req_tedyljtjdqnex', '$.mensagem_id', 'never', 60 %}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_s96wg8lp9qnex', '$.token', 'never', 60 %}",
+        "prefix": ""
+      },
+      "metaSortKey": 8600,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "created": 1796071868082,
+      "modified": 1796071868082
     }
   ]
 }
