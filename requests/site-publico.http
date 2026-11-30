@@ -1,0 +1,25 @@
+@baseUrl = http://localhost:3333
+
+# ============================================================
+# Rotas públicas do site (sem login): serviços, mapa e contato
+# ============================================================
+
+### SERVIÇOS - filtro "Tipo de serviço"
+GET {{baseUrl}}/servico
+
+### MAPA CULTURAL - bairros com os artistas aprovados de cada um
+GET {{baseUrl}}/mapa
+
+### MAPA CULTURAL - só uma categoria
+GET {{baseUrl}}/mapa?categoria=Música
+
+### CONTATO - envia uma mensagem (tipo: artista, empresa, poder_publico ou outro)
+POST {{baseUrl}}/contato
+Content-Type: application/json
+
+{
+    "nome": "Ana",
+    "email": "ana@empresa.com",
+    "tipo": "empresa",
+    "mensagem": "Quero contratar artistas para um evento."
+}

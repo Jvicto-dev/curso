@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:3333
+
+# ============================================================
+# Painel da prefeitura (/admin) - só perfil admin ou analista
+# ============================================================
+# O usuário admin é criado pelo seed: npm run knex -- seed:run
+# Use o e-mail e a senha que o seed mostrou no terminal (ou os do .env: ADMIN_EMAIL e ADMIN_SENHA).
+
+@adminEmail = admin@prefeitura.exemplo
+@adminSenha = COLE-AQUI-A-SENHA-DO-SEED
+
+### LOGIN do admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{adminEmail}}",
+    "password": "{{adminSenha}}"
+}
+
+### DASHBOARD - números e gráficos
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### CADASTROS PENDENTES
+# @name pendentes
+GET {{baseUrl}}/admin/artistas?status=pendente
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+###
+@artista_id = {{pendentes.response.body.$[0].artista_id}}
+
+### VISUALIZAR PERFIL - tudo, inclusive dados internos e histórico
+GET {{baseUrl}}/admin/artistas/{{artista_id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### APROVAR
+PATCH {{baseUrl}}/admin/artistas/{{artista_id}}/status
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "status": "aprovado"
+}
+
+### RECUSAR (o motivo é obrigatório)
+PATCH {{baseUrl}}/admin/artistas/{{artista_id}}/status
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "status": "reprovado",
+    "motivo": "Faltou o link do portfólio"
+}
+
+### TODOS OS ARTISTAS (qualquer status)
+GET {{baseUrl}}/admin/artistas
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### CATEGORIAS com o total de artistas aprovados
+GET {{baseUrl}}/admin/categorias
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### EVENTOS (rascunho, publicado e encerrado) com o total de interessados
+GET {{baseUrl}}/admin/eventos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### MENSAGENS DO CONTATO (só as não lidas)
+GET {{baseUrl}}/contato?lida=false
+Authorization: Bearer {{loginAdmin.response.body.token}}

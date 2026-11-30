@@ -1,0 +1,96 @@
+@baseUrl = http://localhost:3333
+
+# ============================================================
+# Artista (Encontrar Artistas, Perfil, Cadastre-se)
+# ============================================================
+
+### PREPARAÇÃO 1 - cria um usuário pra ser o artista
+POST {{baseUrl}}/usuario
+Content-Type: application/json
+
+{
+    "name": "marina",
+    "email": "marina@email.com",
+    "password": "9999"
+}
+
+### PREPARAÇÃO 2 - login do artista
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "marina@email.com",
+    "password": "9999"
+}
+
+### PREPARAÇÃO 3 - pega os ids de categoria, bairro e serviço (rode e copie os ids de que precisar)
+# A lista de categorias pede token
+# @name categorias
+GET {{baseUrl}}/categoria
+Authorization: Bearer {{login.response.body.token}}
+
+### PREPARAÇÃO 4
+# @name bairros
+GET {{baseUrl}}/bairro
+
+### PREPARAÇÃO 5
+# @name servicos
+GET {{baseUrl}}/servico
+
+###
+@categoria_id = {{categorias.response.body.$[0].categoria_id}}
+@bairro_id = {{bairros.response.body.$[0].bairro_id}}
+@servico_id = {{servicos.response.body.$[0].servico_id}}
+
+### CREATE - página "Cadastre-se" (nasce PENDENTE)
+# @name cadastro
+POST {{baseUrl}}/artista
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+    "nome_artistico": "Marina Sol",
+    "nome_civil": "Marina Souza",
+    "cpf_cnpj": "000.000.000-00",
+    "categoria_id": "{{categoria_id}}",
+    "bairro_id": "{{bairro_id}}",
+    "telefone": "(19) 90000-0001",
+    "telefone_publico": false,
+    "resumo": "Cantora e violonista de MPB e samba.",
+    "disponibilidade": "finais de semana, noites",
+    "portfolio_url": "https://exemplo.com/portfolio",
+    "video_url": "https://exemplo.com/video",
+    "servico_ids": ["{{servico_id}}"],
+    "redes_sociais": [{ "plataforma": "instagram", "url": "https://instagram.com/marinasol" }],
+    "imagens": [{ "url": "https://exemplo.com/foto1.jpg", "legenda": "Show no Engenho" }],
+    "aceite_lgpd": true,
+    "declaracao_veracidade": true
+}
+
+###
+@artista_id = {{cadastro.response.body.artista_id}}
+
+### READ - meu cadastro (mesmo pendente, com os dados internos)
+GET {{baseUrl}}/artista/me
+Authorization: Bearer {{login.response.body.token}}
+
+### READ - busca pública (só APROVADOS). Filtros opcionais: categoria, bairro, servico, busca
+GET {{baseUrl}}/artista?categoria=Música&busca=mar
+
+### READ - perfil público pelo slug (404 enquanto estiver pendente)
+GET {{baseUrl}}/artista/marina-sol
+
+### UPDATE - muda só o que vier no body
+PUT {{baseUrl}}/artista/{{artista_id}}
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+    "resumo": "Cantora, violonista e compositora.",
+    "telefone_publico": true
+}
+
+### DELETE - remove o cadastro de artista
+DELETE {{baseUrl}}/artista/{{artista_id}}
+Authorization: Bearer {{login.response.body.token}}

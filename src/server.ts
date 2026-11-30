@@ -8,6 +8,12 @@ import { categoriaRoutes } from "./routes/categoria.routes.js"
 import { subcategoriaRoutes } from "./routes/subcategoria.routes.js"
 import { bairroRoutes } from "./routes/bairro.routes.js"
 import { espacoCulturalRoutes } from "./routes/espaco-cultural.routes.js"
+import { artistaRoutes } from "./routes/artista.routes.js"
+import { servicoRoutes } from "./routes/servico.routes.js"
+import { mapaRoutes } from "./routes/mapa.routes.js"
+import { eventoRoutes } from "./routes/evento.routes.js"
+import { contatoRoutes } from "./routes/contato.routes.js"
+import { adminRoutes } from "./routes/admin.routes.js"
 
 const app = fastify()
 
@@ -27,6 +33,12 @@ app.register(categoriaRoutes, { prefix: "/categoria" })
 app.register(subcategoriaRoutes, { prefix: "/subcategoria" })
 app.register(bairroRoutes, { prefix: "/bairro" })
 app.register(espacoCulturalRoutes, { prefix: "/espaco-cultural" })
+app.register(artistaRoutes, { prefix: "/artista" })
+app.register(servicoRoutes, { prefix: "/servico" })
+app.register(mapaRoutes, { prefix: "/mapa" })
+app.register(eventoRoutes, { prefix: "/evento" })
+app.register(contatoRoutes, { prefix: "/contato" })
+app.register(adminRoutes, { prefix: "/admin" })
 
 app.listen({ port: env.PORT }).then(() => {
     console.log("Rodando na porta: " + env.PORT)

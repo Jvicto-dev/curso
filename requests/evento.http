@@ -1,0 +1,84 @@
+@baseUrl = http://localhost:3333
+
+# ============================================================
+# Eventos e oportunidades
+# ============================================================
+# Criar, editar e apagar: só admin/analista. "Tenho interesse": artista APROVADO.
+
+@adminEmail = admin@prefeitura.exemplo
+@adminSenha = COLE-AQUI-A-SENHA-DO-SEED
+
+### PREPARAÇÃO - login do admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{adminEmail}}",
+    "password": "{{adminSenha}}"
+}
+
+### CREATE - cria um evento (nasce como rascunho)
+# @name criarEvento
+POST {{baseUrl}}/evento
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "titulo": "Festival Cultural da Rua do Porto",
+    "tipo": "chamamento",
+    "descricao": "Oportunidade para músicos e grupos locais se apresentarem à beira do rio.",
+    "requisitos": ["Ter perfil aprovado na plataforma", "Residir ou atuar em Piracicaba", "Disponibilidade na data do evento"],
+    "local": "Rua do Porto",
+    "data_evento": "2026-11-15"
+}
+
+###
+@evento_id = {{criarEvento.response.body.evento_id}}
+@evento_slug = {{criarEvento.response.body.slug}}
+
+### UPDATE - publica o evento (aí ele aparece no site)
+PUT {{baseUrl}}/evento/{{evento_id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+    "status": "publicado"
+}
+
+### READ - lista pública (só publicados). Filtros: ?categoria=Música&tipo=chamamento
+GET {{baseUrl}}/evento
+
+### READ - detalhe pelo slug
+GET {{baseUrl}}/evento/{{evento_slug}}
+
+### PREPARAÇÃO - login de um artista APROVADO (aprove em admin.http)
+# @name loginArtista
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "marina@email.com",
+    "password": "9999"
+}
+
+### TENHO INTERESSE
+POST {{baseUrl}}/evento/{{evento_id}}/interesse
+Authorization: Bearer {{loginArtista.response.body.token}}
+Content-Type: application/json
+
+{
+    "mensagem": "Tenho banda completa e som próprio."
+}
+
+### DESISTIR do interesse
+DELETE {{baseUrl}}/evento/{{evento_id}}/interesse
+Authorization: Bearer {{loginArtista.response.body.token}}
+
+### INTERESSADOS (prefeitura)
+GET {{baseUrl}}/evento/{{evento_id}}/interesses
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### DELETE - remove o evento
+DELETE {{baseUrl}}/evento/{{evento_id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
